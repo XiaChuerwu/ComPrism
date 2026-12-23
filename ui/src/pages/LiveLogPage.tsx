@@ -4,10 +4,11 @@ import type { BoardViewDto, LogEntryDto, LogKind } from "../types/domain";
 import { formatLogTime, stripAnsi } from "../utils/ansi";
 import {
   AppleSearchField,
-  AppleSelect,
-  IosSegmentedControl,
+  FlSegmentedControl,
+  FlSelect,
   type AppleSelectOption,
 } from "../components/AppleControls";
+import { DashboardCard } from "../components/GlassCard";
 import { ArrowDownIcon, TrashIcon } from "../components/Icons";
 
 interface LiveLogPageProps {
@@ -36,6 +37,7 @@ interface PreparedLogRow {
 
 function getKindMeta(kind: LogKind): {
   tag: string;
+  tagBg: string;
   tagColor: string;
   textColor: string;
 } {
@@ -43,33 +45,38 @@ function getKindMeta(kind: LogKind): {
     case "human_input":
       return {
         tag: "Human",
-        tagColor: "var(--status-orange-text)",
-        textColor: "var(--status-orange-text)",
+        tagBg: "var(--warn-fill)",
+        tagColor: "var(--warn-ink)",
+        textColor: "var(--warn-ink)",
       };
     case "agent_cmd_start":
       return {
         tag: "Agent",
-        tagColor: "var(--accent)",
-        textColor: "var(--text-primary)",
+        tagBg: "var(--primary-soft)",
+        tagColor: "var(--primary)",
+        textColor: "var(--on-surface)",
       };
     case "agent_cmd_done":
       return {
         tag: "Done",
-        tagColor: "var(--status-green-text)",
-        textColor: "var(--status-green-text)",
+        tagBg: "var(--ok-fill)",
+        tagColor: "var(--ok-ink)",
+        textColor: "var(--ok-ink)",
       };
     case "state_change":
       return {
         tag: "System",
-        tagColor: "var(--status-orange-text)",
-        textColor: "var(--text-secondary)",
+        tagBg: "var(--warn-fill)",
+        tagColor: "var(--warn-ink)",
+        textColor: "var(--on-surface-variant)",
       };
     case "rx_data":
     default:
       return {
         tag: "RX",
-        tagColor: "var(--text-tertiary)",
-        textColor: "var(--text-primary)",
+        tagBg: "var(--surface-block)",
+        tagColor: "var(--on-surface-variant)",
+        textColor: "var(--on-surface)",
       };
   }
 }
@@ -231,30 +238,28 @@ export function LiveLogPage({
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Single top toolbar */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5">
+      {/* Single clean FlClash top toolbar */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1
-            className="text-[20px] font-semibold leading-tight tracking-[-0.02em]"
-            style={{ color: "var(--text-primary)" }}
-          >
-            实时日志
-          </h1>
+          <h1 className="fl-page-title">实时日志</h1>
 
-          <AppleSelect
+          <FlSelect
             ariaLabel="选择开发板"
+            surface="page"
             options={boardOptions}
             value={selectedBoardId ?? ""}
             onChange={(val) => onSelectBoardId(val || null)}
             placeholder="暂无板卡"
             disabled={boards.length === 0}
-            className="min-w-[148px] max-w-[210px]"
+            className="h-[36px] min-w-[152px] max-w-[216px]"
           />
 
-          <IosSegmentedControl
+          <FlSegmentedControl
             options={FILTER_OPTIONS}
             value={filterMode}
             onChange={setFilterMode}
+            surface="page"
+            size="sm"
             ariaLabel="日志过滤"
           />
         </div>
@@ -265,11 +270,12 @@ export function LiveLogPage({
             onChange={setSearchQuery}
             placeholder="搜索日志"
             ariaLabel="搜索日志"
-            className="min-w-[150px] max-w-[220px] flex-1"
+            className="min-w-[160px] max-w-[230px] flex-1"
           />
 
           <button
             type="button"
+            data-active={autoScroll ? "true" : "false"}
             onClick={() => {
               if (!autoScroll) {
                 jumpToBottom();
@@ -277,62 +283,54 @@ export function LiveLogPage({
                 setAutoScroll(false);
               }
             }}
-            className="apple-btn-secondary h-[32px] px-2.5 text-[12.5px]"
-            style={{
-              color: autoScroll ? "var(--accent)" : "var(--text-secondary)",
-            }}
-            title={autoScroll ? "点击暂停自动滚底" : "点击恢复自动滚底"}
+            className="fl-toolbar-icon-btn"
+            aria-label={autoScroll ? "暂停锁底" : "开启锁底"}
+            title={autoScroll ? "已开启自动滚底（点击暂停）" : "已暂停自动滚底（点击恢复）"}
           >
-            <ArrowDownIcon size={13} />
-            <span>锁底</span>
+            <ArrowDownIcon size={16} />
           </button>
 
           <button
             type="button"
             disabled={!selectedBoardId || entries.length === 0}
             onClick={() => void clearLogs()}
-            className="apple-btn-secondary h-[32px] px-2.5 text-[12.5px]"
-            style={{ color: "var(--text-secondary)" }}
+            className="fl-toolbar-icon-btn"
+            aria-label="清屏"
             title="清屏"
           >
-            <TrashIcon size={13} />
-            <span>清屏</span>
+            <TrashIcon size={16} />
           </button>
         </div>
       </div>
 
-      {/* Liquid Glass Log Viewport — border + radius + overflow-hidden on SAME box */}
-      <div className="liquid-glass relative mt-4 flex flex-1 flex-col overflow-hidden rounded-[12px]">
+      {/* Crisp Opaque FlClash Card Log Viewport */}
+      <DashboardCard
+        variant="group"
+        padding="none"
+        className="relative mt-4 flex flex-1 flex-col overflow-hidden"
+      >
         {error && (
           <div
-            className="shrink-0 px-3.5 py-2 text-[12px]"
+            className="shrink-0 px-4 py-2.5 text-[12.5px]"
             style={{
-              background: "var(--control-bg)",
-              color: "var(--text-primary)",
-              borderBottom: "1px solid var(--hairline)",
+              background: "var(--error-fill)",
+              color: "var(--error-ink)",
             }}
           >
-            <span
-              className="font-semibold"
-              style={{ color: "var(--status-red-text)" }}
-            >
-              读取失败：
-            </span>
-            {error}
+            读取失败：{error}
           </div>
         )}
 
         <div
           ref={viewportRef}
           onScroll={handleScroll}
-          className="apple-scroll code-surface selectable relative flex-1 overflow-y-auto overflow-x-auto text-[12.5px]"
-          style={{ background: "var(--code-bg)" }}
+          className="apple-scroll code-surface selectable relative flex-1 overflow-y-auto overflow-x-auto py-2 text-[12.5px]"
         >
           {!selectedBoardId ? (
             <div
-              className="flex h-full items-center justify-center p-6 text-[13px]"
+              className="flex h-full items-center justify-center p-6 text-[13.5px]"
               style={{
-                color: "var(--text-secondary)",
+                color: "var(--on-surface-variant)",
                 fontFamily: "var(--font-sans)",
               }}
             >
@@ -340,9 +338,9 @@ export function LiveLogPage({
             </div>
           ) : loading && entries.length === 0 ? (
             <div
-              className="flex h-full items-center justify-center p-6 text-[13px]"
+              className="flex h-full items-center justify-center p-6 text-[13.5px]"
               style={{
-                color: "var(--text-secondary)",
+                color: "var(--on-surface-variant)",
                 fontFamily: "var(--font-sans)",
               }}
             >
@@ -350,9 +348,9 @@ export function LiveLogPage({
             </div>
           ) : filteredRows.length === 0 ? (
             <div
-              className="flex h-full items-center justify-center p-6 text-[13px]"
+              className="flex h-full items-center justify-center p-6 text-[13.5px]"
               style={{
-                color: "var(--text-secondary)",
+                color: "var(--on-surface-variant)",
                 fontFamily: "var(--font-sans)",
               }}
             >
@@ -380,7 +378,7 @@ export function LiveLogPage({
                   return (
                     <div
                       key={row.entry.seq}
-                      className="log-row flex items-center gap-2.5 px-3.5"
+                      className="log-row flex items-center gap-2.5 px-4"
                       style={{
                         height: `${ROW_HEIGHT}px`,
                         lineHeight: `${ROW_HEIGHT}px`,
@@ -388,16 +386,17 @@ export function LiveLogPage({
                     >
                       <span
                         className="shrink-0 text-[11.5px] tabular-nums"
-                        style={{ color: "var(--text-tertiary)" }}
+                        style={{ color: "var(--on-surface-muted)" }}
                       >
                         {row.timeText}
                       </span>
                       <span
-                        className="inline-flex w-[46px] shrink-0 items-center justify-center rounded-[5px] text-[10.5px] font-medium"
+                        className="inline-flex w-[48px] shrink-0 items-center justify-center text-[10.5px] font-semibold"
                         style={{
                           height: "18px",
                           lineHeight: "18px",
-                          background: "var(--control-bg)",
+                          borderRadius: "var(--radius-pill)",
+                          background: meta.tagBg,
                           color: meta.tagColor,
                           fontFamily: "var(--font-sans)",
                         }}
@@ -418,12 +417,12 @@ export function LiveLogPage({
           )}
         </div>
 
-        {/* Quiet bottom-right count bar & floating back-to-bottom trigger */}
+        {/* Quiet bottom count bar */}
         <div
-          className="flex shrink-0 items-center justify-between px-3.5 py-1.5 text-[11.5px] tabular-nums"
+          className="flex shrink-0 items-center justify-between px-4 py-2 text-[12px] tabular-nums"
           style={{
-            borderTop: "1px solid var(--hairline)",
-            color: "var(--text-tertiary)",
+            borderTop: "1px solid var(--outline-variant)",
+            color: "var(--on-surface-muted)",
           }}
         >
           <span>
@@ -436,13 +435,13 @@ export function LiveLogPage({
           <button
             type="button"
             onClick={jumpToBottom}
-            className="apple-btn-primary absolute right-3.5 bottom-10 h-[28px] px-2.5 text-[12px]"
+            className="fl-btn-primary absolute right-4 bottom-12 h-[32px] px-3.5 text-[12.5px]"
           >
-            <ArrowDownIcon size={12.5} />
+            <ArrowDownIcon size={13} />
             <span>回到底部</span>
           </button>
         )}
-      </div>
+      </DashboardCard>
     </div>
   );
 }

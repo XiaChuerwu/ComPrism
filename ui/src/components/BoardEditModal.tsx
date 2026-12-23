@@ -16,9 +16,9 @@ import {
   suggestNextTcpPort,
 } from "../utils/format";
 import {
-  AppleSelect,
   AppleStepper,
-  IosSwitch,
+  FlSelect,
+  FlSwitch,
   type AppleSelectOption,
 } from "./AppleControls";
 import { ChevronDownIcon, CloseIcon, UsbPortIcon } from "./Icons";
@@ -291,8 +291,7 @@ export function BoardEditModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "var(--modal-scrim)" }}
+      className="fl-scrim fixed inset-0 z-50 flex items-center justify-center p-4"
       onMouseDown={(e) => {
         if (e.defaultPrevented) return;
         if (e.target === e.currentTarget) onClose();
@@ -302,14 +301,14 @@ export function BoardEditModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="board-modal-title"
-        className="liquid-popover apple-scroll max-h-[calc(100vh-32px)] w-full max-w-[464px] overflow-y-auto rounded-[16px] p-5"
+        className="fl-dialog apple-scroll max-h-[calc(100vh-32px)] w-full max-w-[476px] overflow-y-auto p-6"
       >
-        {/* Header */}
+        {/* Header: AppTextStyle.headline (17px semibold) + circular 32px close */}
         <div className="flex items-center justify-between gap-3">
           <div
             id="board-modal-title"
-            className="text-[16px] font-semibold tracking-[-0.015em]"
-            style={{ color: "var(--text-primary)" }}
+            className="text-[17px] leading-[22px] font-semibold tracking-[-0.01em]"
+            style={{ color: "var(--on-surface)" }}
           >
             {editingBoard ? "编辑设备串口" : "添加设备串口"}
           </div>
@@ -317,23 +316,23 @@ export function BoardEditModal({
             type="button"
             onClick={onClose}
             aria-label="关闭弹窗"
-            className="apple-icon-btn"
+            className="fl-icon-btn"
           >
-            <CloseIcon size={15} />
+            <CloseIcon size={16} />
           </button>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="mt-4 flex flex-col gap-3.5">
-          {/* Quick-pick detected unconfigured COM ports */}
+        <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 flex flex-col gap-4">
+          {/* Quick-pick detected unconfigured COM ports — crisp FlClash solid pill chips */}
           {!editingBoard && unconfiguredPorts.length > 0 && (
             <div>
               <div
-                className="mb-1.5 text-[12px] font-medium"
-                style={{ color: "var(--text-secondary)" }}
+                className="mb-2 text-[12.5px] font-medium"
+                style={{ color: "var(--on-surface-variant)" }}
               >
-                发现的新串口
+                发现的物理串口
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {unconfiguredPorts.map((port) => {
                   const selected =
                     port.portName.toUpperCase() === portName.toUpperCase();
@@ -342,19 +341,22 @@ export function BoardEditModal({
                       key={port.portName}
                       type="button"
                       onClick={() => handleSelectDetectedPort(port)}
-                      className="apple-btn-secondary max-w-full px-2.5 py-1 text-[12px] tabular-nums"
-                      style={{
-                        borderColor: selected ? "var(--accent)" : undefined,
-                        background: selected ? "var(--accent-soft)" : undefined,
-                        color: selected ? "var(--accent)" : "var(--text-primary)",
-                      }}
+                      className={
+                        selected
+                          ? "fl-btn-primary h-[32px] max-w-full px-3 text-[12.5px] tabular-nums"
+                          : "fl-btn-tonal h-[32px] max-w-full px-3 text-[12.5px] tabular-nums"
+                      }
                     >
-                      <UsbPortIcon size={12.5} />
+                      <UsbPortIcon size={13.5} className="shrink-0" />
                       <span className="font-semibold">{port.portName}</span>
                       {port.description && (
                         <span
                           className="max-w-[150px] truncate"
-                          style={{ color: "var(--text-secondary)" }}
+                          style={{
+                            color: selected
+                              ? "rgba(255, 255, 255, 0.85)"
+                              : "var(--on-surface-variant)",
+                          }}
                         >
                           {port.description}
                         </span>
@@ -370,8 +372,8 @@ export function BoardEditModal({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">
               <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--text-secondary)" }}
+                className="text-[12.5px] font-medium"
+                style={{ color: "var(--on-surface-variant)" }}
               >
                 物理串口
               </span>
@@ -381,7 +383,7 @@ export function BoardEditModal({
                 value={portName}
                 onChange={(e) => setPortName(e.target.value)}
                 placeholder="COM3"
-                className="apple-input h-[32px] px-2.5 text-[13px] tabular-nums"
+                className="fl-input tabular-nums"
               />
               <datalist id="comprism-detected-ports">
                 {detectedPorts.map((p) => (
@@ -394,8 +396,8 @@ export function BoardEditModal({
 
             <label className="flex flex-col gap-1.5">
               <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--text-secondary)" }}
+                className="text-[12.5px] font-medium"
+                style={{ color: "var(--on-surface-variant)" }}
               >
                 板卡别名
               </span>
@@ -404,7 +406,7 @@ export function BoardEditModal({
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
                 placeholder="RV1106-主板"
-                className="apple-input h-[32px] px-2.5 text-[13px]"
+                className="fl-input"
               />
             </label>
           </div>
@@ -413,12 +415,12 @@ export function BoardEditModal({
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--text-secondary)" }}
+                className="text-[12.5px] font-medium"
+                style={{ color: "var(--on-surface-variant)" }}
               >
                 波特率
               </span>
-              <AppleSelect
+              <FlSelect
                 ariaLabel="波特率"
                 options={baudOptions}
                 value={String(baudRate)}
@@ -433,8 +435,8 @@ export function BoardEditModal({
 
             <div className="flex flex-col gap-1.5">
               <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--text-secondary)" }}
+                className="text-[12.5px] font-medium"
+                style={{ color: "var(--on-surface-variant)" }}
               >
                 本地 TCP 端口
               </span>
@@ -453,23 +455,23 @@ export function BoardEditModal({
 
           {/* Collapsible advanced serial parameters */}
           <div
-            className="pt-3"
-            style={{ borderTop: "1px solid var(--hairline)" }}
+            className="pt-3.5"
+            style={{ borderTop: "1px solid var(--outline-variant)" }}
           >
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer transition-colors duration-150"
-              style={{ color: "var(--text-secondary)" }}
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium cursor-pointer transition-colors duration-150"
+              style={{ color: "var(--on-surface-variant)" }}
             >
               <ChevronDownIcon
-                size={13.5}
+                size={14}
                 className={`transition-transform duration-150 ${showAdvanced ? "rotate-180" : ""}`}
               />
               <span>高级参数</span>
               <span
-                className="text-[11.5px] font-normal"
-                style={{ color: "var(--text-tertiary)" }}
+                className="text-[12px] font-normal"
+                style={{ color: "var(--on-surface-muted)" }}
               >
                 8N1 · 无流控 · 热插拔重连
               </span>
@@ -477,11 +479,11 @@ export function BoardEditModal({
 
             {showAdvanced && (
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[12px]" style={{ color: "var(--on-surface-variant)" }}>
                     数据位
                   </span>
-                  <AppleSelect
+                  <FlSelect
                     ariaLabel="数据位"
                     options={DATA_BITS_OPTIONS}
                     value={dataBits}
@@ -490,11 +492,11 @@ export function BoardEditModal({
                   />
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[12px]" style={{ color: "var(--on-surface-variant)" }}>
                     校验位
                   </span>
-                  <AppleSelect
+                  <FlSelect
                     ariaLabel="校验位"
                     options={PARITY_OPTIONS}
                     value={parity}
@@ -503,11 +505,11 @@ export function BoardEditModal({
                   />
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[12px]" style={{ color: "var(--on-surface-variant)" }}>
                     停止位
                   </span>
-                  <AppleSelect
+                  <FlSelect
                     ariaLabel="停止位"
                     options={STOP_BITS_OPTIONS}
                     value={stopBits}
@@ -516,11 +518,11 @@ export function BoardEditModal({
                   />
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[12px]" style={{ color: "var(--on-surface-variant)" }}>
                     流控
                   </span>
-                  <AppleSelect
+                  <FlSelect
                     ariaLabel="流控"
                     options={FLOW_CONTROL_OPTIONS}
                     value={flowControl}
@@ -530,10 +532,10 @@ export function BoardEditModal({
                 </div>
 
                 <div className="col-span-2 flex items-center justify-between pt-1">
-                  <span className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
+                  <span className="text-[13px]" style={{ color: "var(--on-surface)" }}>
                     USB 热插拔自动重连
                   </span>
-                  <IosSwitch
+                  <FlSwitch
                     checked={autoReconnect}
                     ariaLabel="USB 热插拔自动重连"
                     onChange={setAutoReconnect}
@@ -545,24 +547,24 @@ export function BoardEditModal({
 
           {/* Enable immediately row */}
           <div
-            className="flex items-center justify-between gap-3 pt-3"
-            style={{ borderTop: "1px solid var(--hairline)" }}
+            className="flex items-center justify-between gap-3 pt-3.5"
+            style={{ borderTop: "1px solid var(--outline-variant)" }}
           >
             <div>
               <div
-                className="text-[13px] font-medium"
-                style={{ color: "var(--text-primary)" }}
+                className="text-[14px] font-medium"
+                style={{ color: "var(--on-surface)" }}
               >
                 保存后立即开启
               </div>
               <div
-                className="mt-0.5 text-[11.5px] tabular-nums"
-                style={{ color: "var(--text-tertiary)" }}
+                className="mt-0.5 text-[12px] tabular-nums"
+                style={{ color: "var(--on-surface-variant)" }}
               >
                 127.0.0.1:{tcpPort}
               </div>
             </div>
-            <IosSwitch
+            <FlSwitch
               checked={enabled}
               ariaLabel="保存后立即开启"
               onChange={setEnabled}
@@ -571,36 +573,29 @@ export function BoardEditModal({
 
           {error && (
             <div
-              className="rounded-[8px] px-3 py-2 text-[12.5px]"
+              className="rounded-[14px] px-3.5 py-2.5 text-[13px]"
               style={{
-                background: "var(--control-bg)",
-                border: "1px solid var(--hairline-strong)",
-                color: "var(--text-primary)",
+                background: "var(--error-fill)",
+                color: "var(--error-ink)",
               }}
             >
-              <span
-                className="font-semibold"
-                style={{ color: "var(--status-red-text)" }}
-              >
-                错误：
-              </span>
               {error}
             </div>
           )}
 
-          {/* Footer actions */}
-          <div className="mt-1 flex items-center justify-end gap-2">
+          {/* FlClash 44px full-pill bottom actions (gap: 8px) */}
+          <div className="mt-1 flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="apple-btn-secondary px-3.5 py-1.5 text-[13px]"
+              className="fl-btn-tonal h-[44px] flex-1 text-[14.5px]"
             >
               取消
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="apple-btn-primary px-4 py-1.5 text-[13px]"
+              className="fl-btn-primary h-[44px] flex-1 text-[14.5px] font-semibold"
             >
               {submitting
                 ? "保存中..."

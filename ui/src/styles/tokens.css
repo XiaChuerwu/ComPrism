@@ -1,210 +1,154 @@
-/* ComPrism — FlClash + Apple iOS 26 / macOS Liquid Glass Design Tokens */
+/* ComPrism — 1:1 Port of Official FlClash (prism_ui) Design Tokens */
 
 :root {
-  /* Native desktop system sans stack (Windows + macOS HIG parity) */
+  /* Native desktop system sans stack (prism_ui typography parity) */
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
     "Segoe UI", "Microsoft YaHei UI", sans-serif;
   /* Code & serial-log typeface — strictly for <pre>/<code> and log rows */
   --font-code: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, monospace;
 
-  /* Concentric corner geometry: inner = outer - padding */
-  --radius-card: 14px;
-  --radius-modal: 16px;
-  --radius-popover: 10px;
-  --radius-popover-item: 6px;
-  --radius-log: 12px;
-  --radius-segment-outer: 9px;
-  --radius-segment-inner: 7px;
-  --radius-control: 8px;
-  --radius-chip: 6px;
+  /* Exact FlClash (prism_ui/lib/shape.dart + dashboard/style.dart + popup.dart) corner scale */
+  --radius-dashboard-card: 28px;
+  --radius-list-group: 26px;
+  --radius-compact-card: 22px;
+  --radius-block: 18px;
+  --radius-control: 14px;
+  --radius-popup: 20px;
+  --radius-popup-item: 14px;
+  --radius-modal: 30px;
+  --radius-alert: 34px;
+  --radius-sidebar-item: 10px;
+  --radius-pill: 1000px;
 
-  --sidebar-width: 190px;
+  /* Exact FlClash layout metrics */
+  --sidebar-width-expanded: 220px;
+  --sidebar-width-compact: 56px;
   --titlebar-height: 38px;
 
-  /* Light Mode — True translucent glass tint so live Windows Acrylic shines through */
+  /* Light Mode — Official FlClash SurfaceLevel hierarchy (prism_ui/lib/surface.dart) */
   color-scheme: light;
-  --canvas-bg: rgba(255, 255, 255, 0.14);
-  --sidebar-bg: rgba(255, 255, 255, 0.34);
-  --sidebar-specular-right: rgba(255, 255, 255, 0.55);
-  --sidebar-border-right: rgba(0, 0, 0, 0.06);
+  --chrome-surface: rgba(238, 239, 244, 0.72);
+  --surface-page: #f3f3f7;
+  --surface-card: #ffffff;
+  --surface-block: #f3f3f7;
+  --surface-inset: #e6e6ec;
+  --surface-floating: #ffffff;
+  --surface-menu: rgba(255, 255, 255, 0.92);
+  --surface-banner: rgba(255, 255, 255, 0.90);
 
-  --hairline: rgba(15, 23, 42, 0.075);
-  --hairline-strong: rgba(15, 23, 42, 0.13);
+  /* Ink & Outline (prism_ui/lib/color.dart) */
+  --on-surface: #141416;
+  --on-surface-variant: #63636a;
+  --on-surface-muted: #86868e;
+  --outline: #8e8e93;
+  --outline-variant: rgba(0, 0, 0, 0.08);
+  --scrim: rgba(0, 0, 0, 0.34);
 
-  /* Liquid Glass Card Surface (.liquid-glass) */
-  --glass-bg: rgba(255, 255, 255, 0.56);
-  --glass-bg-hover: rgba(255, 255, 255, 0.68);
-  --glass-border: rgba(255, 255, 255, 0.68);
-  --glass-border-hover: rgba(255, 255, 255, 0.84);
-  --glass-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -0.5px 0 rgba(15, 23, 42, 0.05),
-    0 4px 16px rgba(15, 23, 42, 0.05),
-    0 1px 2px rgba(15, 23, 42, 0.04);
+  /* Interactive state overlays (prism_ui/lib/sidebar.dart) */
+  --hover-fill: rgba(20, 20, 22, 0.045);
+  --active-fill: rgba(20, 20, 22, 0.08);
+  --pressed-fill: rgba(20, 20, 22, 0.11);
 
-  /* Elevated Floating Liquid Glass Popover / Sheet (.liquid-popover) */
-  --popover-bg: rgba(255, 255, 255, 0.82);
-  --popover-border: rgba(255, 255, 255, 0.84);
-  --popover-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 14px 36px rgba(15, 23, 42, 0.14),
-    0 2px 6px rgba(15, 23, 42, 0.06);
+  /* Vivid Apple/FlClash Blue Seed (#007AFF) */
+  --primary: #007aff;
+  --primary-hover: #0066d6;
+  --on-primary: #ffffff;
+  --primary-soft: rgba(0, 122, 255, 0.12);
+  --focus-ring: rgba(0, 122, 255, 0.28);
 
-  /* Sidebar active floating Liquid Glass capsule */
-  --nav-active-bg: rgba(255, 255, 255, 0.74);
-  --nav-active-border: rgba(255, 255, 255, 0.86);
-  --nav-active-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    0 2px 8px rgba(15, 23, 42, 0.05),
-    0 1px 2px rgba(15, 23, 42, 0.04);
-  --nav-hover-bg: rgba(255, 255, 255, 0.36);
+  /* Muted Status Fills (DashboardChip / StatusFills) */
+  --ok-fill: rgba(52, 199, 89, 0.14);
+  --ok-ink: #1d7f38;
+  --ok-dot: #34c759;
 
-  /* Translucent Glass Controls */
-  --control-bg: rgba(255, 255, 255, 0.48);
-  --control-bg-hover: rgba(255, 255, 255, 0.72);
-  --control-border: rgba(15, 23, 42, 0.09);
-  --control-border-hover: rgba(15, 23, 42, 0.15);
-  --control-specular: rgba(255, 255, 255, 0.8);
-  --row-hover-bg: rgba(15, 23, 42, 0.035);
+  --warn-fill: rgba(255, 149, 0, 0.14);
+  --warn-ink: #a85b00;
+  --warn-dot: #ff9500;
 
-  /* Search & Token inset glass wells */
-  --search-bg: rgba(120, 120, 128, 0.12);
-  --search-bg-focus: rgba(255, 255, 255, 0.76);
-  --token-bg: rgba(255, 255, 255, 0.78);
-  --token-border: rgba(15, 23, 42, 0.09);
+  --error-fill: rgba(255, 59, 48, 0.13);
+  --error-ink: #c62828;
+  --error-dot: #ff3b30;
+  --error-solid: #e81123;
 
-  /* Segmented Control */
-  --segment-bg: rgba(120, 120, 128, 0.14);
-  --segment-thumb: rgba(255, 255, 255, 0.88);
-  --segment-thumb-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 1px 3px rgba(15, 23, 42, 0.1),
-    0 0.5px 1px rgba(15, 23, 42, 0.05);
+  --idle-dot: #aeaeb2;
 
-  /* Input / Stepper / Select well */
-  --input-bg: rgba(255, 255, 255, 0.62);
-  --input-bg-focus: rgba(255, 255, 255, 0.84);
-  --input-border: rgba(15, 23, 42, 0.11);
-  --input-focus: rgba(0, 122, 255, 0.24);
-  --code-bg: rgba(15, 23, 42, 0.035);
-  --modal-scrim: rgba(15, 23, 42, 0.22);
+  /* Exact FlClash Shadows (views/dashboard/style.dart & liquid_glass.dart) */
+  --shadow-e1:
+    0 0.5px 1px rgba(0, 0, 0, 0.05),
+    0 2px 6px rgba(0, 0, 0, 0.04),
+    0 12px 32px -6px rgba(0, 0, 0, 0.09);
+  --shadow-menu:
+    0 8px 29px rgba(0, 0, 0, 0.12),
+    0 0 0 0.67px rgba(0, 0, 0, 0.08);
+  --shadow-thumb: 0 4px 10px rgba(0, 0, 0, 0.10);
 
-  /* Apple Neutral Ink Scale */
-  --text-primary: #1d1d1f;
-  --text-secondary: #58585e;
-  --text-tertiary: #7a7a80;
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(20, 20, 22, 0.18);
+  --scrollbar-thumb-hover: rgba(20, 20, 22, 0.32);
 
-  /* Single Brand / Interactive Accent — Apple System Blue */
-  --accent: #007aff;
-  --accent-hover: #0066d6;
-  --accent-soft: rgba(0, 122, 255, 0.12);
-
-  /* Restrained Apple HIG Semantic States */
-  --status-green: #34c759;
-  --status-green-text: #207d37;
-  --status-orange: #ff9500;
-  --status-orange-text: #b85d00;
-  --status-red: #ff3b30;
-  --status-red-text: #d70015;
-  --status-gray: #aeaeb2;
-
-  /* Authentic iOS Switch */
-  --switch-track-off: rgba(120, 120, 128, 0.24);
-  --switch-track-on: #34c759;
-  --switch-knob: #ffffff;
-
-  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
-  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
+  /* Switch */
+  --switch-track-off: #e6e6ec;
+  --switch-thumb-off: #7c7c84;
+  --switch-thumb-on: #ffffff;
 }
 
 :root[data-theme="dark"] {
-  /* Dark Mode — Low-opacity smoky glass tint over live Windows Dark Acrylic */
+  /* Dark Mode — Official FlClash SurfaceLevel hierarchy (_darkCardTone=15, _darkBlockTone=21, _darkInsetTone=27) */
   color-scheme: dark;
-  --canvas-bg: rgba(16, 16, 20, 0.22);
-  --sidebar-bg: rgba(28, 28, 32, 0.42);
-  --sidebar-specular-right: transparent;
-  --sidebar-border-right: rgba(255, 255, 255, 0.09);
+  --chrome-surface: rgba(24, 24, 28, 0.74);
+  --surface-page: #111114;
+  --surface-card: #1c1c20;
+  --surface-block: #26262b;
+  --surface-inset: #313138;
+  --surface-floating: #222227;
+  --surface-menu: rgba(38, 38, 44, 0.94);
+  --surface-banner: rgba(42, 42, 48, 0.92);
 
-  --hairline: rgba(255, 255, 255, 0.085);
-  --hairline-strong: rgba(255, 255, 255, 0.15);
+  --on-surface: #f5f5f7;
+  --on-surface-variant: #9898a0;
+  --on-surface-muted: #72727a;
+  --outline: #8e8e93;
+  --outline-variant: rgba(255, 255, 255, 0.09);
+  --scrim: rgba(0, 0, 0, 0.56);
 
-  /* Liquid Glass Card Surface (.liquid-glass) */
-  --glass-bg: rgba(42, 42, 48, 0.48);
-  --glass-bg-hover: rgba(52, 52, 60, 0.56);
-  --glass-border: rgba(255, 255, 255, 0.15);
-  --glass-border-hover: rgba(255, 255, 255, 0.22);
-  --glass-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -0.5px 0 rgba(0, 0, 0, 0.32),
-    0 8px 24px rgba(0, 0, 0, 0.3),
-    0 1px 2px rgba(0, 0, 0, 0.24);
+  --hover-fill: rgba(255, 255, 255, 0.06);
+  --active-fill: rgba(255, 255, 255, 0.09);
+  --pressed-fill: rgba(255, 255, 255, 0.13);
 
-  /* Elevated Floating Liquid Glass Popover / Sheet (.liquid-popover) */
-  --popover-bg: rgba(38, 38, 44, 0.84);
-  --popover-border: rgba(255, 255, 255, 0.18);
-  --popover-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 16px 40px rgba(0, 0, 0, 0.46),
-    0 2px 6px rgba(0, 0, 0, 0.28);
+  --primary: #0a84ff;
+  --primary-hover: #409cff;
+  --on-primary: #ffffff;
+  --primary-soft: rgba(10, 132, 255, 0.18);
+  --focus-ring: rgba(10, 132, 255, 0.35);
 
-  /* Sidebar active floating Liquid Glass capsule */
-  --nav-active-bg: rgba(255, 255, 255, 0.14);
-  --nav-active-border: rgba(255, 255, 255, 0.16);
-  --nav-active-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 2px 8px rgba(0, 0, 0, 0.22);
-  --nav-hover-bg: rgba(255, 255, 255, 0.07);
+  --ok-fill: rgba(48, 209, 88, 0.18);
+  --ok-ink: #30d158;
+  --ok-dot: #30d158;
 
-  /* Translucent Glass Controls */
-  --control-bg: rgba(255, 255, 255, 0.08);
-  --control-bg-hover: rgba(255, 255, 255, 0.14);
-  --control-border: rgba(255, 255, 255, 0.12);
-  --control-border-hover: rgba(255, 255, 255, 0.2);
-  --control-specular: rgba(255, 255, 255, 0.16);
-  --row-hover-bg: rgba(255, 255, 255, 0.045);
+  --warn-fill: rgba(255, 159, 10, 0.18);
+  --warn-ink: #ff9f0a;
+  --warn-dot: #ff9f0a;
 
-  /* Search & Token inset glass wells */
-  --search-bg: rgba(255, 255, 255, 0.1);
-  --search-bg-focus: rgba(255, 255, 255, 0.14);
-  --token-bg: rgba(255, 255, 255, 0.12);
-  --token-border: rgba(255, 255, 255, 0.14);
+  --error-fill: rgba(255, 69, 58, 0.18);
+  --error-ink: #ff453a;
+  --error-dot: #ff453a;
+  --error-solid: #e81123;
 
-  /* Segmented Control */
-  --segment-bg: rgba(120, 120, 128, 0.24);
-  --segment-thumb: rgba(255, 255, 255, 0.18);
-  --segment-thumb-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 1px 3px rgba(0, 0, 0, 0.34);
+  --idle-dot: #6e6e73;
 
-  /* Input / Stepper / Select well */
-  --input-bg: rgba(24, 24, 28, 0.56);
-  --input-bg-focus: rgba(28, 28, 34, 0.76);
-  --input-border: rgba(255, 255, 255, 0.14);
-  --input-focus: rgba(10, 132, 255, 0.34);
-  --code-bg: rgba(0, 0, 0, 0.26);
-  --modal-scrim: rgba(0, 0, 0, 0.46);
+  --shadow-e1:
+    0 1px 2px rgba(0, 0, 0, 0.50),
+    0 10px 28px -6px rgba(0, 0, 0, 0.55);
+  --shadow-menu:
+    0 8px 29px rgba(0, 0, 0, 0.36),
+    0 0 0 0.67px rgba(255, 255, 255, 0.14);
+  --shadow-thumb: 0 4px 10px rgba(0, 0, 0, 0.28);
 
-  --text-primary: #f5f5f7;
-  --text-secondary: #a1a1a8;
-  --text-tertiary: #75757d;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.20);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.34);
 
-  --accent: #0a84ff;
-  --accent-hover: #409cff;
-  --accent-soft: rgba(10, 132, 255, 0.2);
-
-  --status-green: #30d158;
-  --status-green-text: #30d158;
-  --status-orange: #ff9f0a;
-  --status-orange-text: #ff9f0a;
-  --status-red: #ff453a;
-  --status-red-text: #ff453a;
-  --status-gray: #6e6e73;
-
-  --switch-track-off: rgba(120, 120, 128, 0.38);
-  --switch-track-on: #30d158;
-  --switch-knob: #ffffff;
-
-  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
+  --switch-track-off: #313138;
+  --switch-thumb-off: #9898a0;
+  --switch-thumb-on: #ffffff;
 }

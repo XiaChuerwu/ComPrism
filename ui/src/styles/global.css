@@ -21,7 +21,7 @@
 
   body {
     font-family: var(--font-sans);
-    color: var(--text-primary);
+    color: var(--on-surface);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     user-select: none;
@@ -38,219 +38,50 @@
     -webkit-appearance: none;
     margin: 0;
   }
+
+  /* Eliminate Windows WebView2 up/down scrollbar arrows globally */
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }
 
-/* Root frameless translucent shell: lets live Windows Acrylic breathe across the window */
+/* ========================================================================== */
+/* Root Window Shell (FlClash WindowHeaderBar + NavigationSidebar + Page)     */
+/* ========================================================================== */
+
 .app-shell {
   position: relative;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   height: 100%;
   width: 100%;
-  background-color: var(--canvas-bg);
-  color: var(--text-primary);
+  background: transparent;
+  color: var(--on-surface);
   overflow: hidden;
 }
 
-/* Full-height FlClash / macOS translucent sidebar rail */
-.liquid-sidebar {
-  width: var(--sidebar-width);
-  background: var(--sidebar-bg);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border-right: 1px solid var(--sidebar-border-right);
-  box-shadow: inset -1px 0 0 var(--sidebar-specular-right);
-}
-
-/* Authentic Apple iOS 26 / macOS Liquid Glass card surface */
-.liquid-glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(26px) saturate(195%);
-  -webkit-backdrop-filter: blur(26px) saturate(195%);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--glass-shadow);
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
-}
-
-.liquid-glass-interactive:hover {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
-}
-
-/* Elevated Floating Liquid Glass Popover / Sheet / HUD */
-.liquid-popover {
-  background: var(--popover-bg);
-  backdrop-filter: blur(36px) saturate(210%);
-  -webkit-backdrop-filter: blur(36px) saturate(210%);
-  border: 1px solid var(--popover-border);
-  box-shadow: var(--popover-shadow);
-}
-
-/* Sidebar navigation row with luminous Liquid Glass active capsule */
-.sidebar-nav-item {
+/* Full-width top WindowHeaderBar over Windows 11 Mica (chromeSurface) */
+.fl-window-header {
   display: flex;
-  width: 100%;
   align-items: center;
-  gap: 9px;
-  padding: 7.5px 10px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease;
+  justify-content: space-between;
+  flex-shrink: 0;
+  height: var(--titlebar-height);
+  background: var(--chrome-surface);
+  border-bottom: 1px solid var(--outline-variant);
+  user-select: none;
 }
 
-.sidebar-nav-item:hover:not([data-active="true"]) {
-  background: var(--nav-hover-bg);
-  color: var(--text-primary);
-}
-
-.sidebar-nav-item[data-active="true"] {
-  background: var(--nav-active-bg);
-  border-color: var(--nav-active-border);
-  box-shadow: var(--nav-active-shadow);
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-/* Primary button — Apple System Blue with crisp top highlight */
-.apple-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: var(--accent);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--radius-control);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 1px 2px rgba(0, 122, 255, 0.22);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    opacity 150ms ease;
-}
-
-.apple-btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-}
-
-.apple-btn-primary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Secondary frosted glass button */
-.apple-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: var(--control-bg);
-  color: var(--text-primary);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-control);
-  box-shadow: inset 0 1px 0 var(--control-specular);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    opacity 150ms ease;
-}
-
-.apple-btn-secondary:hover:not(:disabled) {
-  background: var(--control-bg-hover);
-  border-color: var(--control-border-hover);
-}
-
-.apple-btn-secondary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Quiet borderless inline text action (board card footer, links) */
-.apple-ghost-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
-  margin-left: -6px;
-  border: none;
-  border-radius: var(--radius-chip);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    opacity 150ms ease;
-}
-
-.apple-ghost-action:hover:not(:disabled) {
-  background: var(--row-hover-bg);
-  color: var(--text-primary);
-}
-
-.apple-ghost-action:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Compact quiet icon button */
-.apple-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-.apple-icon-btn:hover:not(:disabled) {
-  background: var(--control-bg-hover);
-  color: var(--text-primary);
-}
-
-.apple-icon-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.apple-icon-btn-danger:hover:not(:disabled) {
-  background: var(--control-bg-hover);
-  color: var(--status-red-text);
-}
-
-/* Windows TitleBar standard 3 control buttons */
+/* Windows TitleBar standard 3 caption buttons (window_manager.dart:580-735) */
 .win-ctrl-btn {
   display: flex;
-  width: 44px;
+  width: 46px;
+  height: 100%;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--on-surface);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -260,89 +91,591 @@
 }
 
 .win-ctrl-btn:hover {
-  background: var(--control-bg-hover);
-  color: var(--text-primary);
+  background: var(--hover-fill);
 }
 
-.win-ctrl-btn-close:hover {
-  background: #e81123;
+.win-ctrl-btn:active {
+  background: var(--pressed-fill);
+}
+
+.win-ctrl-btn-close:hover,
+.win-ctrl-btn-close:active {
+  background: var(--error-solid);
   color: #ffffff;
 }
 
-/* Frosted Glass Text Input */
-.apple-input {
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  color: var(--text-primary);
-  border-radius: var(--radius-control);
-  box-shadow: inset 0 1px 0 var(--control-specular);
+/* Collapsible NavigationSidebar over Windows 11 Mica (prism_ui/lib/sidebar.dart) */
+.fl-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+  height: 100%;
+  background: var(--chrome-surface);
+  border-right: 1px solid var(--outline-variant);
+  overflow: hidden;
+  user-select: none;
+  transition-property: width;
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.fl-sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-sidebar-item);
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.fl-sidebar-toggle:hover {
+  background: var(--hover-fill);
+  color: var(--on-surface);
+}
+
+.fl-sidebar-toggle:active {
+  background: var(--pressed-fill);
+}
+
+.fl-sidebar-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sidebar-item);
+  background: transparent;
+  color: var(--on-surface);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 140ms ease;
+}
+
+.fl-sidebar-nav-item:hover:not([data-active="true"]) {
+  background: var(--hover-fill);
+}
+
+.fl-sidebar-nav-item:active {
+  background: var(--pressed-fill);
+}
+
+.fl-sidebar-nav-item[data-active="true"] {
+  background: var(--active-fill);
+  font-weight: 500;
+}
+
+/* Signature FlClash left-edge vertical 3x16 primary indicator pill */
+.fl-sidebar-indicator {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  width: 3px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  pointer-events: none;
+  transition: transform 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Crisp Opaque Main Page Canvas (SurfaceLevel.page — ZERO concrete transparency!) */
+.fl-page-canvas {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface-page);
+}
+
+/* ========================================================================== */
+/* FlClash Surface Hierarchy: Card, Inner Block, Chip, Typography             */
+/* ========================================================================== */
+
+.fl-card {
+  background: var(--surface-card);
+  border-radius: var(--radius-dashboard-card);
+  box-shadow: var(--shadow-e1);
+}
+
+.fl-card-group {
+  background: var(--surface-card);
+  border-radius: var(--radius-list-group);
+  box-shadow: var(--shadow-e1);
+}
+
+.fl-card-compact {
+  background: var(--surface-card);
+  border-radius: var(--radius-compact-card);
+  box-shadow: var(--shadow-e1);
+}
+
+.fl-block {
+  background: var(--surface-block);
+  border-radius: var(--radius-block);
+}
+
+/* AppTextStyle.pageTitle (24px / 30px / w600) */
+.fl-page-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--on-surface);
+}
+
+/* Section title above listGroup cards */
+.fl-section-title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+
+/* DashboardChip (flclash/lib/views/dashboard/widgets/card.dart:335-380) */
+.fl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.fl-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.fl-chip[data-tone="idle"] {
+  background: var(--surface-block);
+  color: var(--on-surface-variant);
+}
+
+.fl-chip[data-tone="ok"] {
+  background: var(--ok-fill);
+  color: var(--ok-ink);
+}
+
+.fl-chip[data-tone="warn"] {
+  background: var(--warn-fill);
+  color: var(--warn-ink);
+}
+
+.fl-chip[data-tone="error"] {
+  background: var(--error-fill);
+  color: var(--error-ink);
+}
+
+/* Flat status dot (sidebar footer / agent bar) */
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+/* ========================================================================== */
+/* FlClash Pill & Icon Buttons                                                */
+/* ========================================================================== */
+
+.fl-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 500;
+  cursor: pointer;
   transition:
     background-color 150ms ease,
-    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.fl-btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.fl-btn-primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.fl-btn-tonal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-block);
+  color: var(--on-surface);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.fl-btn-tonal:hover:not(:disabled) {
+  background: var(--surface-inset);
+}
+
+.fl-btn-tonal:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Tonal pill sitting on page canvas (uses surface-card with subtle e1 lift) */
+.fl-btn-surface {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--on-surface);
+  box-shadow: var(--shadow-e1);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.fl-btn-surface:hover:not(:disabled) {
+  background: var(--surface-inset);
+}
+
+.fl-btn-surface:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Circular DashboardIconButton (card.dart:724-759) */
+.fl-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.fl-icon-btn:hover:not(:disabled) {
+  background: var(--hover-fill);
+  color: var(--on-surface);
+}
+
+.fl-icon-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.fl-icon-btn-danger:hover:not(:disabled) {
+  background: var(--error-fill);
+  color: var(--error-ink);
+}
+
+/* Circular toolbar icon button sitting on page surface */
+.fl-toolbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--on-surface-variant);
+  box-shadow: var(--shadow-e1);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.fl-toolbar-icon-btn:hover:not(:disabled) {
+  background: var(--surface-inset);
+  color: var(--on-surface);
+}
+
+.fl-toolbar-icon-btn[data-active="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.fl-toolbar-icon-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ========================================================================== */
+/* FlSwitch (prism_ui/lib/switch.dart)                                        */
+/* ========================================================================== */
+
+.fl-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--switch-track-off);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 220ms ease;
+}
+
+.fl-switch[data-checked="true"] {
+  background: var(--primary);
+}
+
+.fl-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--primary);
+}
+
+.fl-switch:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.fl-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--switch-thumb-off);
+  transform: translateX(0);
+  transform-origin: left center;
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.18, 0.64, 1),
+    background-color 200ms ease,
+    box-shadow 180ms ease;
+}
+
+.fl-switch[data-checked="true"] .fl-switch-thumb {
+  background: var(--switch-thumb-on);
+  transform: translateX(20px);
+  transform-origin: right center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.fl-switch:active:not(:disabled) .fl-switch-thumb {
+  transform: translateX(0) scaleX(1.18);
+}
+
+.fl-switch[data-checked="true"]:active:not(:disabled) .fl-switch-thumb {
+  transform: translateX(20px) scaleX(1.18);
+}
+
+/* ========================================================================== */
+/* FlSegmentedControl (prism_ui/lib/segmented_control.dart)                   */
+/* ========================================================================== */
+
+.fl-segmented {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-block);
+  user-select: none;
+}
+
+.fl-segmented[data-surface="page"] {
+  background: var(--surface-inset);
+}
+
+.fl-segmented[data-size="sm"] {
+  height: 34px;
+  padding: 3px;
+}
+
+.fl-segmented-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  box-shadow: var(--shadow-thumb);
+  pointer-events: none;
+  transition:
+    transform 260ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 150ms ease;
+}
+
+.fl-segmented[data-size="sm"] .fl-segmented-thumb {
+  top: 3px;
+  bottom: 3px;
+}
+
+.fl-segmented-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.fl-segmented[data-size="sm"] .fl-segmented-item {
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.fl-segmented-item:hover:not([data-active="true"]) {
+  color: var(--on-surface);
+}
+
+.fl-segmented-item[data-active="true"] {
+  color: var(--on-primary);
+}
+
+/* ========================================================================== */
+/* FlClash Filled Form Inputs, FlSelect, AppleStepper, Search, TokenField     */
+/* ========================================================================== */
+
+.fl-input {
+  height: 38px;
+  padding: 0 13px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--surface-block);
+  color: var(--on-surface);
+  font-size: 13.5px;
+  transition:
+    background-color 150ms ease,
     box-shadow 150ms ease;
 }
 
-.apple-input::placeholder {
-  color: var(--text-tertiary);
+.fl-input::placeholder {
+  color: var(--on-surface-muted);
 }
 
-.apple-input:focus {
+.fl-input:focus {
   outline: none;
-  background: var(--input-bg-focus);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--input-focus);
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
-/* AppleSelect Trigger & Popover Menu */
-.apple-select-trigger {
+/* FlSelect trigger */
+.fl-select-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 32px;
-  padding: 5px 10px;
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
+  height: 38px;
+  padding: 0 12px;
+  border: none;
   border-radius: var(--radius-control);
-  box-shadow: inset 0 1px 0 var(--control-specular);
-  color: var(--text-primary);
-  font-size: 13px;
+  background: var(--surface-block);
+  color: var(--on-surface);
+  font-size: 13.5px;
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    border-color 150ms ease,
     box-shadow 150ms ease;
 }
 
-.apple-select-trigger:hover:not(:disabled) {
-  background: var(--control-bg-hover);
-  border-color: var(--control-border-hover);
+.fl-select-trigger[data-surface="page"] {
+  background: var(--surface-card);
+  box-shadow: var(--shadow-e1);
 }
 
-.apple-select-trigger[aria-expanded="true"],
-.apple-select-trigger:focus-visible {
+.fl-select-trigger:hover:not(:disabled) {
+  background: var(--surface-inset);
+}
+
+.fl-select-trigger[aria-expanded="true"],
+.fl-select-trigger:focus-visible {
   outline: none;
-  background: var(--input-bg-focus);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--input-focus);
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
-.apple-select-trigger:disabled {
-  opacity: 0.45;
+.fl-select-trigger:disabled {
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
-.apple-select-option {
+/* FlSelect Liquid Glass Popover Menu (prism_ui/lib/popup.dart + liquid_glass.dart:menu) */
+.fl-popup-menu {
+  background: var(--surface-menu);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border-radius: var(--radius-popup);
+  box-shadow: var(--shadow-menu);
+  padding: 6px;
+}
+
+.fl-select-option {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 7px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 8px 10px;
   border: none;
-  border-radius: var(--radius-popover-item);
+  border-radius: var(--radius-popup-item);
   background: transparent;
-  color: var(--text-primary);
-  font-size: 12.5px;
+  color: var(--on-surface);
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
   transition:
@@ -350,58 +683,55 @@
     color 120ms ease;
 }
 
-.apple-select-option:hover:not(:disabled),
-.apple-select-option[data-highlighted="true"]:not(:disabled) {
-  background: var(--accent-soft);
-  color: var(--accent);
+.fl-select-option:hover:not(:disabled),
+.fl-select-option[data-highlighted="true"]:not(:disabled) {
+  background: var(--hover-fill);
 }
 
-.apple-select-option:disabled {
-  opacity: 0.45;
+.fl-select-option[aria-selected="true"] {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.fl-select-option:disabled {
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
-/* AppleStepper — Unified macOS/iOS translucent numeric stepper */
-.apple-stepper {
+/* AppleStepper — FlClash filled well */
+.fl-stepper {
   display: inline-flex;
   align-items: stretch;
-  height: 32px;
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
+  height: 38px;
   border-radius: var(--radius-control);
-  box-shadow: inset 0 1px 0 var(--control-specular);
+  background: var(--surface-block);
   overflow: hidden;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  transition: box-shadow 150ms ease;
 }
 
-.apple-stepper:focus-within {
-  background: var(--input-bg-focus);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--input-focus);
+.fl-stepper:focus-within {
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
-.apple-stepper-input {
+.fl-stepper-input {
   min-width: 0;
   border: none;
   background: transparent;
-  color: var(--text-primary);
-  font-size: 13px;
+  color: var(--on-surface);
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
   outline: none;
 }
 
-.apple-stepper-btn {
+.fl-stepper-btn {
   display: inline-flex;
-  width: 26px;
+  width: 30px;
   align-items: center;
   justify-content: center;
   border: none;
-  border-left: 1px solid var(--hairline);
+  border-left: 1px solid var(--outline-variant);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--on-surface-variant);
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -409,261 +739,229 @@
     color 120ms ease;
 }
 
-.apple-stepper-btn:hover:not(:disabled) {
-  background: var(--control-bg-hover);
-  color: var(--text-primary);
+.fl-stepper-btn:hover:not(:disabled) {
+  background: var(--hover-fill);
+  color: var(--on-surface);
 }
 
-.apple-stepper-btn:disabled {
+.fl-stepper-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-/* AppleSearchField — macOS/iOS translucent search bar */
-.apple-search {
+/* AppleSearchField — FlClash full-pill search bar */
+.fl-search {
   position: relative;
   display: flex;
   align-items: center;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--search-bg);
-  border: 1px solid transparent;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-e1);
+  transition: box-shadow 150ms ease;
 }
 
-.apple-search:focus-within {
-  background: var(--search-bg-focus);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--input-focus);
+.fl-search:focus-within {
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
-.apple-search-input {
+.fl-search-input {
   width: 100%;
   height: 100%;
   border: none;
   background: transparent;
-  color: var(--text-primary);
-  font-size: 12.5px;
+  color: var(--on-surface);
+  font-size: 13px;
   outline: none;
 }
 
-.apple-search-input::placeholder {
-  color: var(--text-tertiary);
+.fl-search-input::placeholder {
+  color: var(--on-surface-muted);
 }
 
-.apple-search-clear {
+.fl-search-clear {
   display: inline-flex;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 8px;
-  background: var(--text-tertiary);
+  border-radius: var(--radius-pill);
+  background: var(--on-surface-muted);
   color: #ffffff;
   cursor: pointer;
   flex-shrink: 0;
-  opacity: 0.72;
+  opacity: 0.8;
   transition: opacity 140ms ease;
 }
 
-.apple-search-clear:hover {
+.fl-search-clear:hover {
   opacity: 1;
 }
 
-/* AppleTokenField — Unified macOS NSTokenField well */
-.apple-token-well {
+/* AppleTokenField — FlClash filled well */
+.fl-token-well {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  min-height: 38px;
-  padding: 5px 8px;
-  border-radius: 9px;
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  box-shadow: inset 0 1px 0 var(--control-specular);
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface-block);
   cursor: text;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  transition: box-shadow 150ms ease;
 }
 
-.apple-token-well:focus-within {
-  background: var(--input-bg-focus);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--input-focus);
+.fl-token-well:focus-within {
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
-.apple-token-chip {
+.fl-token-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 24px;
-  padding: 0 6px 0 8px;
-  border-radius: 6px;
-  background: var(--token-bg);
-  border: 1px solid var(--token-border);
-  box-shadow: inset 0 1px 0 var(--control-specular);
-  color: var(--text-primary);
-  font-size: 12px;
+  height: 26px;
+  padding: 0 7px 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--on-surface);
+  font-size: 12.5px;
   font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-.apple-token-remove {
+.fl-token-remove {
   display: inline-flex;
   width: 16px;
   height: 16px;
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-tertiary);
+  color: var(--on-surface-muted);
   cursor: pointer;
   transition:
     background-color 120ms ease,
     color 120ms ease;
 }
 
-.apple-token-remove:hover {
-  background: var(--row-hover-bg);
-  color: var(--text-primary);
+.fl-token-remove:hover {
+  background: var(--hover-fill);
+  color: var(--on-surface);
 }
 
-.apple-token-input {
+.fl-token-input {
   min-width: 120px;
   flex: 1;
-  height: 24px;
+  height: 26px;
   border: none;
   background: transparent;
-  color: var(--text-primary);
-  font-size: 12.5px;
+  color: var(--on-surface);
+  font-size: 13px;
   outline: none;
 }
 
-.apple-token-input::placeholder {
-  color: var(--text-tertiary);
+.fl-token-input::placeholder {
+  color: var(--on-surface-muted);
 }
 
-/* AppleAlertSheet side-by-side iOS action buttons */
-.apple-alert-btn {
+/* ========================================================================== */
+/* FlClash Opaque Dialogs & AlertDialog & Liquid Glass Banner Toast           */
+/* ========================================================================== */
+
+.fl-scrim {
+  background: var(--scrim);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Opaque floating modal surface — ZERO text bleed-through! */
+.fl-dialog {
+  background: var(--surface-floating);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-menu);
+}
+
+/* Exact prism_ui/lib/dialog.dart AlertDialog (348px wide, 34px corner) */
+.fl-alert-dialog {
+  width: 348px;
+  max-width: calc(100vw - 32px);
+  background: var(--surface-floating);
+  border-radius: var(--radius-alert);
+  box-shadow: var(--shadow-menu);
+  overflow: hidden;
+}
+
+.fl-alert-action {
   display: flex;
   flex: 1;
-  height: 42px;
   align-items: center;
   justify-content: center;
+  height: 48px;
+  padding: 0 16px;
   border: none;
-  background: transparent;
-  font-size: 13.5px;
-  cursor: pointer;
-  transition: background-color 140ms ease;
-}
-
-.apple-alert-btn:hover {
-  background: var(--row-hover-bg);
-}
-
-/* Authentic iOS Toggle Switch: 42x24 track, 20px white knob */
-.ios-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 42px;
-  height: 24px;
-  padding: 2px;
-  border: none;
-  border-radius: 12px;
-  background: var(--switch-track-off);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 160ms ease;
-}
-
-.ios-switch[data-checked="true"] {
-  background: var(--switch-track-on);
-}
-
-.ios-switch:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.ios-switch-knob {
-  width: 20px;
-  height: 20px;
-  border-radius: 10px;
-  background: var(--switch-knob);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.22),
-    0 0.5px 1px rgba(0, 0, 0, 0.12);
-  transform: translateX(0);
-  transition: transform 160ms ease;
-}
-
-.ios-switch[data-checked="true"] .ios-switch-knob {
-  transform: translateX(18px);
-}
-
-/* Authentic iOS Segmented Control: 9px outer trough (p=2px), 7px elevated glass thumb */
-.ios-segmented {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: var(--radius-segment-outer);
-  background: var(--segment-bg);
-}
-
-.ios-segmented-item {
-  border: none;
-  border-radius: var(--radius-segment-inner);
-  padding: 4px 11px;
-  font-size: 12.5px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
   font-weight: 500;
-  line-height: 1.35;
-  color: var(--text-secondary);
-  background: transparent;
   cursor: pointer;
-  white-space: nowrap;
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease;
+    background-color 140ms ease,
+    opacity 140ms ease;
 }
 
-.ios-segmented-item:hover:not([data-active="true"]) {
-  color: var(--text-primary);
+.fl-alert-action-plain {
+  background: var(--surface-block);
+  color: var(--on-surface);
 }
 
-.ios-segmented-item[data-active="true"] {
-  background: var(--segment-thumb);
-  color: var(--text-primary);
-  box-shadow: var(--segment-thumb-shadow);
+.fl-alert-action-plain:hover {
+  background: var(--surface-inset);
 }
 
-/* Flat 7px solid Apple HIG status indicator (zero glow, zero halo, zero pulse) */
-.status-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 3.5px;
-  flex-shrink: 0;
+.fl-alert-action-destructive {
+  background: var(--surface-block);
+  color: var(--error-ink);
+  font-weight: 600;
 }
 
-/* Log viewport & code snippet font surface */
+.fl-alert-action-destructive:hover {
+  background: var(--error-fill);
+}
+
+.fl-alert-action-default {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.fl-alert-action-default:hover {
+  background: var(--primary-hover);
+}
+
+/* Top-Center Liquid Glass Banner Toast (LiquidGlassStyle.banner) */
+.fl-banner-toast {
+  background: var(--surface-banner);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-menu);
+  color: var(--on-surface);
+}
+
+/* ========================================================================== */
+/* Code, Logs & Zero-Arrow Thin Overlay Scrollbar                             */
+/* ========================================================================== */
+
 .code-surface {
   font-family: var(--font-code);
 }
 
 .log-row:hover {
-  background: var(--row-hover-bg);
+  background: var(--hover-fill);
 }
 
-/* macOS overlay-style thin 6px scrollbars */
 .apple-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
@@ -674,13 +972,19 @@
   height: 6px;
 }
 
+.apple-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .apple-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
 .apple-scroll::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border-radius: 3px;
+  border-radius: var(--radius-pill);
 }
 
 .apple-scroll::-webkit-scrollbar-thumb:hover {

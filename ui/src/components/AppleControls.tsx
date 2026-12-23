@@ -19,22 +19,22 @@ import {
 } from "./Icons";
 
 /* -------------------------------------------------------------------------- */
-/* IosSwitch                                                                   */
+/* FlSwitch — 1:1 Port of prism_ui/lib/switch.dart                             */
 /* -------------------------------------------------------------------------- */
 
-export interface IosSwitchProps {
+export interface FlSwitchProps {
   checked: boolean;
   disabled?: boolean;
   ariaLabel: string;
   onChange: (next: boolean) => void;
 }
 
-export function IosSwitch({
+export function FlSwitch({
   checked,
   disabled = false,
   ariaLabel,
   onChange,
-}: IosSwitchProps) {
+}: FlSwitchProps) {
   return (
     <button
       type="button"
@@ -44,15 +44,15 @@ export function IosSwitch({
       disabled={disabled}
       data-checked={checked ? "true" : "false"}
       onClick={() => onChange(!checked)}
-      className="ios-switch"
+      className="fl-switch"
     >
-      <span className="ios-switch-knob" />
+      <span className="fl-switch-thumb" />
     </button>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* IosSegmentedControl                                                         */
+/* FlSegmentedControl — 1:1 Port of prism_ui/lib/segmented_control.dart        */
 /* -------------------------------------------------------------------------- */
 
 export interface SegmentedOption<T extends string> {
@@ -60,38 +60,94 @@ export interface SegmentedOption<T extends string> {
   label: string;
 }
 
-export interface IosSegmentedControlProps<T extends string> {
+export interface FlSegmentedControlProps<T extends string> {
   options: ReadonlyArray<SegmentedOption<T>>;
   value: T;
   onChange: (next: T) => void;
   ariaLabel?: string;
+  surface?: "page" | "card";
+  size?: "md" | "sm";
   className?: string;
 }
 
-export function IosSegmentedControl<T extends string>({
+export function FlSegmentedControl<T extends string>({
   options,
   value,
   onChange,
   ariaLabel,
+  surface = "card",
+  size = "md",
   className = "",
-}: IosSegmentedControlProps<T>) {
+}: FlSegmentedControlProps<T>) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [thumb, setThumb] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  const activeIndex = options.findIndex((opt) => opt.value === value);
+
+  const measureThumb = useCallback(() => {
+    if (activeIndex < 0) {
+      setThumb((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const btn = itemRefs.current[activeIndex];
+    if (!btn) return;
+    setThumb({
+      left: btn.offsetLeft,
+      width: btn.offsetWidth,
+      ready: true,
+    });
+  }, [activeIndex]);
+
+  useLayoutEffect(() => {
+    measureThumb();
+  }, [measureThumb, options]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measureThumb());
+    ro.observe(track);
+    return () => ro.disconnect();
+  }, [measureThumb]);
+
   return (
     <div
+      ref={trackRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`ios-segmented ${className}`.trim()}
+      data-surface={surface}
+      data-size={size}
+      className={`fl-segmented ${className}`.trim()}
     >
-      {options.map((opt) => {
+      {thumb.ready && (
+        <span
+          aria-hidden="true"
+          className="fl-segmented-thumb"
+          style={{
+            width: `${thumb.width}px`,
+            transform: `translateX(${thumb.left}px)`,
+          }}
+        />
+      )}
+      {options.map((opt, idx) => {
         const active = opt.value === value;
         return (
           <button
             key={opt.value}
+            ref={(el) => {
+              itemRefs.current[idx] = el;
+            }}
             type="button"
             role="tab"
             aria-selected={active}
             data-active={active ? "true" : "false"}
             onClick={() => onChange(opt.value)}
-            className="ios-segmented-item"
+            className="fl-segmented-item"
           >
             {opt.label}
           </button>
@@ -102,7 +158,7 @@ export function IosSegmentedControl<T extends string>({
 }
 
 /* -------------------------------------------------------------------------- */
-/* AppleSelect — Custom macOS Liquid Glass Popover Select                      */
+/* FlSelect — 1:1 Port of prism_ui/lib/popup.dart + liquid_glass.dart:menu     */
 /* -------------------------------------------------------------------------- */
 
 export interface AppleSelectOption<T extends string> {
@@ -112,13 +168,14 @@ export interface AppleSelectOption<T extends string> {
   disabled?: boolean;
 }
 
-export interface AppleSelectProps<T extends string> {
+export interface FlSelectProps<T extends string> {
   options: ReadonlyArray<AppleSelectOption<T>>;
   value: T | "";
   onChange: (next: T) => void;
   placeholder?: string;
   disabled?: boolean;
   ariaLabel?: string;
+  surface?: "page" | "card";
   className?: string;
   tabular?: boolean;
 }
@@ -131,16 +188,17 @@ interface MenuPosition {
   maxHeight: number;
 }
 
-export function AppleSelect<T extends string>({
+export function FlSelect<T extends string>({
   options,
   value,
   onChange,
   placeholder = "请选择",
   disabled = false,
   ariaLabel,
+  surface = "card",
   className = "",
   tabular = false,
-}: AppleSelectProps<T>) {
+}: FlSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
@@ -171,22 +229,22 @@ export function AppleSelect<T extends string>({
     const rect = trigger.getBoundingClientRect();
     const gap = 6;
     const viewportMargin = 10;
-    const preferredMaxH = 240;
+    const preferredMaxH = 260;
     const spaceBelow = Math.max(
       0,
       window.innerHeight - rect.bottom - viewportMargin - gap,
     );
     const spaceAbove = Math.max(0, rect.top - viewportMargin - gap);
-    const estimatedHeight = Math.min(preferredMaxH, options.length * 32 + 12);
+    const estimatedHeight = Math.min(preferredMaxH, options.length * 36 + 12);
 
     const openUpward = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
     const availableSpace = Math.max(0, openUpward ? spaceAbove : spaceBelow);
     const maxHeight = Math.max(
-      40,
+      44,
       Math.min(preferredMaxH, Math.floor(availableSpace)),
     );
 
-    const minWidth = Math.max(rect.width, 136);
+    const minWidth = Math.max(rect.width, 148);
     const left = Math.min(
       Math.max(viewportMargin, rect.left),
       Math.max(viewportMargin, window.innerWidth - minWidth - viewportMargin),
@@ -306,9 +364,10 @@ export function AppleSelect<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
+        data-surface={surface}
         disabled={disabled || options.length === 0}
         onClick={handleToggle}
-        className={`apple-select-trigger ${tabular ? "tabular-nums" : ""} ${className}`.trim()}
+        className={`fl-select-trigger ${tabular ? "tabular-nums" : ""} ${className}`.trim()}
       >
         <span className="flex min-w-0 items-center gap-1.5 truncate">
           {selectedOption ? (
@@ -316,23 +375,23 @@ export function AppleSelect<T extends string>({
               <span className="truncate font-medium">{selectedOption.label}</span>
               {selectedOption.caption && (
                 <span
-                  className="shrink-0 text-[11.5px] tabular-nums"
-                  style={{ color: "var(--text-tertiary)" }}
+                  className="shrink-0 text-[12px] tabular-nums"
+                  style={{ color: "var(--on-surface-muted)" }}
                 >
                   {selectedOption.caption}
                 </span>
               )}
             </>
           ) : (
-            <span className="truncate" style={{ color: "var(--text-tertiary)" }}>
+            <span className="truncate" style={{ color: "var(--on-surface-muted)" }}>
               {placeholder}
             </span>
           )}
         </span>
         <ChevronDownIcon
-          size={13}
+          size={14}
           className={`shrink-0 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
-          style={{ color: "var(--text-secondary)" }}
+          style={{ color: "var(--on-surface-variant)" }}
         />
       </button>
 
@@ -343,7 +402,7 @@ export function AppleSelect<T extends string>({
             ref={menuRef}
             role="listbox"
             aria-label={ariaLabel}
-            className="liquid-popover apple-scroll fixed z-[80] overflow-y-auto rounded-[10px] p-1"
+            className="fl-popup-menu apple-scroll fixed z-[80] overflow-y-auto"
             style={{
               top: menuPos.top !== undefined ? `${menuPos.top}px` : undefined,
               bottom:
@@ -377,25 +436,19 @@ export function AppleSelect<T extends string>({
                     setOpen(false);
                     triggerRef.current?.focus();
                   }}
-                  className={`apple-select-option ${tabular ? "tabular-nums" : ""}`}
+                  className={`fl-select-option ${tabular ? "tabular-nums" : ""}`}
                 >
                   <span
-                    className="inline-flex w-3.5 shrink-0 items-center justify-center"
-                    style={{ color: "var(--accent)" }}
+                    className="inline-flex w-4 shrink-0 items-center justify-center"
+                    style={{ color: "var(--primary)" }}
                   >
-                    {selected ? <CheckIcon size={13} strokeWidth={2.2} /> : null}
+                    {selected ? <CheckIcon size={14} strokeWidth={2.2} /> : null}
                   </span>
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {opt.label}
-                  </span>
+                  <span className="min-w-0 flex-1 truncate">{opt.label}</span>
                   {opt.caption && (
                     <span
-                      className="shrink-0 text-[11.5px] tabular-nums"
-                      style={{
-                        color: highlighted
-                          ? "var(--accent)"
-                          : "var(--text-tertiary)",
-                      }}
+                      className="shrink-0 text-[12px] tabular-nums"
+                      style={{ color: "var(--on-surface-muted)" }}
                     >
                       {opt.caption}
                     </span>
@@ -411,7 +464,7 @@ export function AppleSelect<T extends string>({
 }
 
 /* -------------------------------------------------------------------------- */
-/* AppleStepper — Custom macOS/iOS Translucent Numeric Stepper                 */
+/* AppleStepper — FlClash Filled Numeric Stepper (text + inputMode="numeric")  */
 /* -------------------------------------------------------------------------- */
 
 export interface AppleStepperProps {
@@ -497,12 +550,12 @@ export function AppleStepper({
   };
 
   return (
-    <div className={`apple-stepper ${className}`.trim()}>
-      <div className="flex min-w-0 flex-1 items-center gap-1 px-2.5">
+    <div className={`fl-stepper ${className}`.trim()}>
+      <div className="flex min-w-0 flex-1 items-center gap-1 px-3">
         {prefix && (
           <span
-            className="shrink-0 text-[12px] tabular-nums"
-            style={{ color: "var(--text-tertiary)" }}
+            className="shrink-0 text-[12.5px] tabular-nums"
+            style={{ color: "var(--on-surface-muted)" }}
           >
             {prefix}
           </span>
@@ -520,12 +573,12 @@ export function AppleStepper({
           onChange={(e) => handleInputChange(e.target.value)}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
-          className={`apple-stepper-input ${inputWidthClass} ${prefix ? "text-left" : "text-right"}`}
+          className={`fl-stepper-input ${inputWidthClass} ${prefix ? "text-left" : "text-right"}`}
         />
         {unit && (
           <span
-            className="shrink-0 text-[12px]"
-            style={{ color: "var(--text-tertiary)" }}
+            className="shrink-0 text-[12.5px]"
+            style={{ color: "var(--on-surface-muted)" }}
           >
             {unit}
           </span>
@@ -537,9 +590,9 @@ export function AppleStepper({
         disabled={disabled || value <= min}
         aria-label={ariaLabel ? `减少${ariaLabel}` : "减少"}
         onClick={() => handleStep(-step)}
-        className="apple-stepper-btn"
+        className="fl-stepper-btn"
       >
-        <MinusIcon size={12} />
+        <MinusIcon size={13} />
       </button>
       <button
         type="button"
@@ -547,16 +600,16 @@ export function AppleStepper({
         disabled={disabled || value >= max}
         aria-label={ariaLabel ? `增加${ariaLabel}` : "增加"}
         onClick={() => handleStep(step)}
-        className="apple-stepper-btn"
+        className="fl-stepper-btn"
       >
-        <PlusIcon size={12} />
+        <PlusIcon size={13} />
       </button>
     </div>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* AppleSearchField — macOS/iOS Translucent Search Bar                         */
+/* AppleSearchField — FlClash Full-Pill Search Bar                             */
 /* -------------------------------------------------------------------------- */
 
 export interface AppleSearchFieldProps {
@@ -577,11 +630,11 @@ export function AppleSearchField({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <div className={`apple-search ${className}`.trim()}>
+    <div className={`fl-search ${className}`.trim()}>
       <SearchIcon
-        size={13.5}
-        className="pointer-events-none ml-2.5 shrink-0"
-        style={{ color: "var(--text-tertiary)" }}
+        size={14}
+        className="pointer-events-none ml-3 shrink-0"
+        style={{ color: "var(--on-surface-muted)" }}
       />
       <input
         ref={inputRef}
@@ -590,7 +643,7 @@ export function AppleSearchField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="apple-search-input px-2"
+        className="fl-search-input px-2"
       />
       {value.length > 0 && (
         <button
@@ -600,9 +653,9 @@ export function AppleSearchField({
             onChange("");
             inputRef.current?.focus();
           }}
-          className="apple-search-clear mr-2"
+          className="fl-search-clear mr-2.5"
         >
-          <CloseIcon size={10} strokeWidth={2.2} />
+          <CloseIcon size={10.5} strokeWidth={2.2} />
         </button>
       )}
     </div>
@@ -610,7 +663,7 @@ export function AppleSearchField({
 }
 
 /* -------------------------------------------------------------------------- */
-/* AppleTokenField — macOS NSTokenField                                        */
+/* AppleTokenField — FlClash Filled Token Input                                */
 /* -------------------------------------------------------------------------- */
 
 // eslint-disable-next-line no-control-regex
@@ -691,11 +744,11 @@ export function AppleTokenField({
 
   return (
     <div
-      className="apple-token-well"
+      className="fl-token-well"
       onClick={() => inputRef.current?.focus()}
     >
       {tokens.map((token) => (
-        <span key={token} className="apple-token-chip">
+        <span key={token} className="fl-token-chip">
           <span>{token}</span>
           <button
             type="button"
@@ -704,9 +757,9 @@ export function AppleTokenField({
               e.stopPropagation();
               onChange(tokens.filter((t) => t !== token));
             }}
-            className="apple-token-remove"
+            className="fl-token-remove"
           >
-            <CloseIcon size={10.5} strokeWidth={2} />
+            <CloseIcon size={11} strokeWidth={2} />
           </button>
         </span>
       ))}
@@ -734,17 +787,17 @@ export function AppleTokenField({
           }
         }}
         placeholder={tokens.length === 0 ? placeholder : "继续添加..."}
-        className="apple-token-input"
+        className="fl-token-input"
       />
     </div>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* AppleAlertSheet — Compact macOS/iOS Frosted Alert Sheet                     */
+/* FlAlertDialog — 1:1 Port of prism_ui/lib/dialog.dart                        */
 /* -------------------------------------------------------------------------- */
 
-export interface AppleAlertSheetProps {
+export interface FlAlertDialogProps {
   open: boolean;
   title: string;
   message: string;
@@ -755,7 +808,7 @@ export interface AppleAlertSheetProps {
   onConfirm: () => void;
 }
 
-export function AppleAlertSheet({
+export function FlAlertDialog({
   open,
   title,
   message,
@@ -764,7 +817,7 @@ export function AppleAlertSheet({
   destructive = false,
   onCancel,
   onConfirm,
-}: AppleAlertSheetProps) {
+}: FlAlertDialogProps) {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -779,8 +832,7 @@ export function AppleAlertSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "var(--modal-scrim)" }}
+      className="fl-scrim fixed inset-0 z-50 flex items-center justify-center p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -788,45 +840,39 @@ export function AppleAlertSheet({
       <div
         role="alertdialog"
         aria-modal="true"
-        className="liquid-popover w-[320px] overflow-hidden rounded-[16px]"
+        className="fl-alert-dialog"
       >
-        <div className="px-5 pt-5 pb-4 text-center">
+        <div className="px-[30px] pt-[21px] pb-[20px]">
           <div
-            className="text-[15px] font-semibold tracking-[-0.01em]"
-            style={{ color: "var(--text-primary)" }}
+            className="text-[17px] leading-[22px] font-semibold tracking-[-0.01em]"
+            style={{ color: "var(--on-surface)" }}
           >
             {title}
           </div>
           <p
-            className="mt-1.5 text-[12.5px] leading-relaxed tabular-nums"
-            style={{ color: "var(--text-secondary)" }}
+            className="mt-1.5 text-[14.5px] leading-[20px] tabular-nums"
+            style={{ color: "var(--on-surface-variant)" }}
           >
             {message}
           </p>
         </div>
 
-        <div
-          className="flex items-stretch"
-          style={{ borderTop: "1px solid var(--hairline)" }}
-        >
+        <div className="flex items-center gap-2 px-4 pb-4">
           <button
             type="button"
             onClick={onCancel}
-            className="apple-alert-btn font-normal"
-            style={{
-              color: "var(--text-primary)",
-              borderRight: "1px solid var(--hairline)",
-            }}
+            className="fl-alert-action fl-alert-action-plain"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="apple-alert-btn font-semibold"
-            style={{
-              color: destructive ? "var(--status-red-text)" : "var(--accent)",
-            }}
+            className={`fl-alert-action ${
+              destructive
+                ? "fl-alert-action-destructive"
+                : "fl-alert-action-default"
+            }`}
           >
             {confirmLabel}
           </button>
@@ -837,38 +883,37 @@ export function AppleAlertSheet({
 }
 
 /* -------------------------------------------------------------------------- */
-/* AppleHudToast — Top-Center Floating Frosted Glass HUD Capsule               */
+/* FlBannerToast — 1:1 Port of LiquidGlassStyle.banner                         */
 /* -------------------------------------------------------------------------- */
 
-export interface AppleHudToastProps {
+export interface FlBannerToastProps {
   toast: { id: number; text: string; kind: "info" | "success" | "error" } | null;
   onDismiss: () => void;
 }
 
-export function AppleHudToast({ toast, onDismiss }: AppleHudToastProps) {
+export function FlBannerToast({ toast, onDismiss }: FlBannerToastProps) {
   if (!toast) return null;
 
   const iconColor =
     toast.kind === "error"
-      ? "var(--status-red)"
+      ? "var(--error-dot)"
       : toast.kind === "success"
-        ? "var(--status-green)"
-        : "var(--accent)";
+        ? "var(--ok-dot)"
+        : "var(--primary)";
 
   return (
-    <div className="pointer-events-none fixed top-11 left-1/2 z-50 -translate-x-1/2">
+    <div className="pointer-events-none fixed top-12 left-1/2 z-[90] -translate-x-1/2">
       <div
         role="status"
-        className="liquid-popover pointer-events-auto flex max-w-[420px] items-center gap-2 rounded-[18px] px-3.5 py-2 text-[12.5px] font-medium"
-        style={{ color: "var(--text-primary)" }}
+        className="fl-banner-toast pointer-events-auto flex max-w-[440px] items-center gap-2.5 py-2.5 pr-3 pl-4 text-[13px] font-medium"
       >
         <span className="shrink-0" style={{ color: iconColor }}>
           {toast.kind === "error" ? (
-            <AlertCircleIcon size={14} />
+            <AlertCircleIcon size={15} />
           ) : toast.kind === "success" ? (
-            <CheckIcon size={14} strokeWidth={2.2} />
+            <CheckIcon size={15} strokeWidth={2.2} />
           ) : (
-            <InfoIcon size={14} />
+            <InfoIcon size={15} />
           )}
         </span>
         <span className="truncate leading-snug">{toast.text}</span>
@@ -876,12 +921,28 @@ export function AppleHudToast({ toast, onDismiss }: AppleHudToastProps) {
           type="button"
           onClick={onDismiss}
           aria-label="关闭提示"
-          className="ml-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] cursor-pointer transition-opacity duration-150 hover:opacity-100"
-          style={{ color: "var(--text-tertiary)", opacity: 0.75 }}
+          className="ml-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center cursor-pointer transition-opacity duration-150 hover:opacity-100"
+          style={{
+            color: "var(--on-surface-muted)",
+            opacity: 0.8,
+            borderRadius: "var(--radius-pill)",
+          }}
         >
-          <CloseIcon size={12} />
+          <CloseIcon size={12.5} />
         </button>
       </div>
     </div>
   );
 }
+
+/* Compatibility aliases */
+export const IosSwitch = FlSwitch;
+export type IosSwitchProps = FlSwitchProps;
+export const IosSegmentedControl = FlSegmentedControl;
+export type IosSegmentedControlProps<T extends string> = FlSegmentedControlProps<T>;
+export const AppleSelect = FlSelect;
+export type AppleSelectProps<T extends string> = FlSelectProps<T>;
+export const AppleAlertSheet = FlAlertDialog;
+export type AppleAlertSheetProps = FlAlertDialogProps;
+export const AppleHudToast = FlBannerToast;
+export type AppleHudToastProps = FlBannerToastProps;

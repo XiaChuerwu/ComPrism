@@ -8,11 +8,11 @@ import type {
 import {
   AppleStepper,
   AppleTokenField,
-  IosSegmentedControl,
-  IosSwitch,
+  FlSegmentedControl,
+  FlSwitch,
   mergeKeywordTokens,
 } from "../components/AppleControls";
-import { GlassCard } from "../components/GlassCard";
+import { DashboardCard } from "../components/GlassCard";
 
 interface SettingsPageProps {
   settings: SettingsDto;
@@ -169,22 +169,17 @@ export function SettingsPage({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex h-full flex-col overflow-hidden"
     >
-      {/* Crisp Header — ZERO filler subtitle */}
+      {/* Crisp FlClash Header */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-        <h1
-          className="text-[20px] font-semibold leading-tight tracking-[-0.02em]"
-          style={{ color: "var(--text-primary)" }}
-        >
-          设置
-        </h1>
+        <h1 className="fl-page-title">设置</h1>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {isDirty && (
             <button
               type="button"
               onClick={handleReset}
-              className="apple-btn-secondary h-[30px] px-3 text-[12.5px]"
-              style={{ color: "var(--text-secondary)" }}
+              className="fl-btn-surface h-[36px] px-4 text-[13px]"
+              style={{ color: "var(--on-surface-variant)" }}
             >
               还原
             </button>
@@ -192,7 +187,7 @@ export function SettingsPage({
           <button
             type="submit"
             disabled={saving || !isDirty}
-            className="apple-btn-primary h-[30px] px-3.5 text-[12.5px]"
+            className="fl-btn-primary h-[36px] px-5 text-[13.5px]"
           >
             {saving ? "保存中..." : "保存"}
           </button>
@@ -201,95 +196,84 @@ export function SettingsPage({
 
       {validationError && (
         <div
-          className="liquid-glass mt-3.5 shrink-0 rounded-[10px] px-3.5 py-2 text-[12.5px]"
-          style={{ color: "var(--text-primary)" }}
+          className="mt-4 shrink-0 rounded-[16px] px-4 py-2.5 text-[13px] font-medium"
+          style={{
+            background: "var(--error-fill)",
+            color: "var(--error-ink)",
+          }}
         >
-          <span
-            className="font-semibold"
-            style={{ color: "var(--status-red-text)" }}
-          >
-            错误：
-          </span>
           {validationError}
         </div>
       )}
 
-      {/* macOS / iOS System Settings Inset Grouped Lists */}
-      <div className="apple-scroll mt-5 flex-1 overflow-y-auto pr-1 pb-3">
+      {/* FlClash 26px-rounded listGroup cards */}
+      <div className="apple-scroll mt-5 flex-1 overflow-y-auto pr-1 pb-4">
         <div className="flex flex-col gap-5">
-          {/* Group 1: 通用 */}
-          <section aria-label="通用">
-            <div
-              className="mb-2 px-1 text-[12.5px] font-medium"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              通用
-            </div>
-            <GlassCard padding="none">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          {/* Group 1: 外观与启动 */}
+          <section aria-label="外观与启动">
+            <div className="fl-section-title mb-2.5 px-2">外观与启动</div>
+            <DashboardCard variant="group" padding="none">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <span
-                  className="text-[13.5px] font-medium"
-                  style={{ color: "var(--text-primary)" }}
+                  className="text-[14.5px] font-medium"
+                  style={{ color: "var(--on-surface)" }}
                 >
                   外观
                 </span>
-                <IosSegmentedControl
+                <FlSegmentedControl
                   options={THEME_OPTIONS}
                   value={theme}
                   onChange={handleSelectTheme}
+                  surface="card"
+                  size="sm"
                   ariaLabel="外观主题"
                 />
               </div>
 
               <div
-                className="ml-4"
-                style={{ borderTop: "1px solid var(--hairline)" }}
+                className="mx-5"
+                style={{ borderTop: "1px solid var(--outline-variant)" }}
               />
 
-              <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="flex items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <div
-                    className="text-[13.5px] font-medium"
-                    style={{ color: "var(--text-primary)" }}
+                    className="text-[14.5px] font-medium"
+                    style={{ color: "var(--on-surface)" }}
                   >
                     开机自启动
                   </div>
                   <div
-                    className="mt-0.5 text-[11.5px]"
-                    style={{ color: "var(--text-tertiary)" }}
+                    className="mt-0.5 text-[12.5px]"
+                    style={{ color: "var(--on-surface-variant)" }}
                   >
                     登录时静默启动至托盘
                   </div>
                 </div>
-                <IosSwitch
+                <FlSwitch
                   checked={autostart}
                   ariaLabel="开机自启动"
                   onChange={setAutostart}
                 />
               </div>
-            </GlassCard>
+            </DashboardCard>
           </section>
 
           {/* Group 2: 人工介入保护 */}
           <section aria-label="人工介入保护">
-            <div
-              className="mb-2 px-1 text-[12.5px] font-medium"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              人工介入保护
-            </div>
-            <GlassCard padding="none">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div className="fl-section-title mb-2.5 px-2">人工介入保护</div>
+            <DashboardCard variant="group" padding="none">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <div
-                    className="text-[13.5px] font-medium"
-                    style={{ color: "var(--text-primary)" }}
+                    className="text-[14.5px] font-medium"
+                    style={{ color: "var(--on-surface)" }}
                   >
                     静默恢复时长
                   </div>
                   <div
-                    className="mt-0.5 text-[11.5px]"
-                    style={{ color: "var(--text-tertiary)" }}
+                    className="mt-0.5 text-[12.5px]"
+                    style={{ color: "var(--on-surface-variant)" }}
                   >
                     停止输入后自动恢复 AI 写入
                   </div>
@@ -307,21 +291,21 @@ export function SettingsPage({
               </div>
 
               <div
-                className="ml-4"
-                style={{ borderTop: "1px solid var(--hairline)" }}
+                className="mx-5"
+                style={{ borderTop: "1px solid var(--outline-variant)" }}
               />
 
-              <div className="flex flex-col gap-2.5 px-4 py-3">
+              <div className="flex flex-col gap-3 px-5 py-4">
                 <div>
                   <div
-                    className="text-[13.5px] font-medium"
-                    style={{ color: "var(--text-primary)" }}
+                    className="text-[14.5px] font-medium"
+                    style={{ color: "var(--on-surface)" }}
                   >
                     强交互关键词
                   </div>
                   <div
-                    className="mt-0.5 text-[11.5px]"
-                    style={{ color: "var(--text-tertiary)" }}
+                    className="mt-0.5 text-[12.5px]"
+                    style={{ color: "var(--on-surface-variant)" }}
                   >
                     命中后持续锁定 AI，按 Enter 或逗号添加
                   </div>
@@ -342,29 +326,24 @@ export function SettingsPage({
                   placeholder="输入命令名（如 vim、top、gdb）"
                 />
               </div>
-            </GlassCard>
+            </DashboardCard>
           </section>
 
-          {/* Group 3: 服务与缓存 */}
-          <section aria-label="服务与缓存">
-            <div
-              className="mb-2 px-1 text-[12.5px] font-medium"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              服务与缓存
-            </div>
-            <GlassCard padding="none">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          {/* Group 3: 日志与本地服务 */}
+          <section aria-label="日志与本地服务">
+            <div className="fl-section-title mb-2.5 px-2">日志与本地服务</div>
+            <DashboardCard variant="group" padding="none">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <div
-                    className="text-[13.5px] font-medium"
-                    style={{ color: "var(--text-primary)" }}
+                    className="text-[14.5px] font-medium"
+                    style={{ color: "var(--on-surface)" }}
                   >
                     单板日志缓存上限
                   </div>
                   <div
-                    className="mt-0.5 text-[11.5px]"
-                    style={{ color: "var(--text-tertiary)" }}
+                    className="mt-0.5 text-[12.5px]"
+                    style={{ color: "var(--on-surface-variant)" }}
                   >
                     超出自动淘汰旧日志
                   </div>
@@ -382,14 +361,14 @@ export function SettingsPage({
               </div>
 
               <div
-                className="ml-4"
-                style={{ borderTop: "1px solid var(--hairline)" }}
+                className="mx-5"
+                style={{ borderTop: "1px solid var(--outline-variant)" }}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <span
-                  className="text-[13.5px] font-medium"
-                  style={{ color: "var(--text-primary)" }}
+                  className="text-[14.5px] font-medium"
+                  style={{ color: "var(--on-surface)" }}
                 >
                   本地服务端口
                 </span>
@@ -404,7 +383,7 @@ export function SettingsPage({
                   onChange={setApiBindPort}
                 />
               </div>
-            </GlassCard>
+            </DashboardCard>
           </section>
         </div>
       </div>

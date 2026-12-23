@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   Loader2,
   Minus,
+  PanelLeft,
   Pause,
   Pencil,
   Play,
@@ -30,6 +31,14 @@ const DEFAULT_STROKE = 1.65;
 
 export function PrismLogoIcon({ size = 16, strokeWidth = DEFAULT_STROKE, ...props }: LucideProps) {
   return <Pyramid size={size} strokeWidth={strokeWidth} {...props} />;
+}
+
+export function SidebarToggleIcon({
+  size = 18,
+  strokeWidth = DEFAULT_STROKE,
+  ...props
+}: LucideProps) {
+  return <PanelLeft size={size} strokeWidth={strokeWidth} {...props} />;
 }
 
 export function DashboardIcon({ size = 16, strokeWidth = DEFAULT_STROKE, ...props }: LucideProps) {

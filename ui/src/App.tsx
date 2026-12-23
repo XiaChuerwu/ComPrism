@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { formatErrorMessage } from "./api/tauri";
-import { AppleAlertSheet, AppleHudToast } from "./components/AppleControls";
+import { FlAlertDialog, FlBannerToast } from "./components/AppleControls";
 import { BoardEditModal } from "./components/BoardEditModal";
 import { SpinnerIcon } from "./components/Icons";
 import { Sidebar } from "./components/Sidebar";
@@ -54,7 +54,7 @@ export function App() {
   const [editingBoard, setEditingBoard] = useState<BoardViewDto | null>(null);
   const [modalInitialPort, setModalInitialPort] = useState<DetectedPortDto | null>(null);
 
-  // Delete confirmation alert sheet state
+  // Delete confirmation FlAlertDialog state
   const [pendingDeleteBoard, setPendingDeleteBoard] = useState<BoardViewDto | null>(null);
 
   const effectiveTheme: ThemeMode =
@@ -116,32 +116,32 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Full-height FlClash / macOS translucent sidebar */}
-      <Sidebar
-        activePage={activePage}
-        onSelectPage={setActivePage}
-        apiRunning={snapshot?.apiService.running ?? false}
-        apiPort={snapshot?.apiService.port ?? 4000}
-        activeBoardsCount={activeBoardsCount}
-        totalBoardsCount={snapshot?.boards.length ?? 0}
-        appVersion={snapshot?.appVersion ?? "0.1.0"}
-      />
+      {/* Full-width FlClash WindowHeaderBar (chromeSurface over Windows 11 Mica) */}
+      <TitleBar />
 
-      {/* Right content column with quiet top drag bar + standard 3 Windows buttons */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <TitleBar />
+      {/* Below WindowHeaderBar: Collapsible NavigationSidebar + Opaque SurfaceLevel.page Body */}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <Sidebar
+          activePage={activePage}
+          onSelectPage={setActivePage}
+          apiRunning={snapshot?.apiService.running ?? false}
+          apiPort={snapshot?.apiService.port ?? 4000}
+          activeBoardsCount={activeBoardsCount}
+          totalBoardsCount={snapshot?.boards.length ?? 0}
+          appVersion={snapshot?.appVersion ?? "0.1.0"}
+        />
 
-        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden px-6 pt-1 pb-5">
+        <main className="fl-page-canvas px-7 pt-5 pb-5">
           {loading || !snapshot ? (
             <div className="flex h-full flex-col items-center justify-center gap-3">
               <SpinnerIcon
-                size={20}
+                size={22}
                 className="animate-spin"
-                style={{ color: "var(--accent)" }}
+                style={{ color: "var(--primary)" }}
               />
               <div
-                className="text-[13px]"
-                style={{ color: "var(--text-secondary)" }}
+                className="text-[13.5px]"
+                style={{ color: "var(--on-surface-variant)" }}
               >
                 正在同步设备状态...
               </div>
@@ -149,7 +149,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => void reloadSnapshot()}
-                  className="apple-btn-secondary mt-1 px-4 py-1.5 text-[12.5px]"
+                  className="fl-btn-surface mt-1 h-[36px] px-5 text-[13px]"
                 >
                   重新连接
                 </button>
@@ -213,7 +213,7 @@ export function App() {
         </main>
       </div>
 
-      {/* Add / Edit Board Modal */}
+      {/* Add / Edit Board Modal (Opaque FlClash Floating Dialog) */}
       {snapshot && (
         <BoardEditModal
           open={modalOpen}
@@ -227,8 +227,8 @@ export function App() {
         />
       )}
 
-      {/* Compact macOS/iOS Frosted Alert Sheet for Board Deletion */}
-      <AppleAlertSheet
+      {/* Exact prism_ui/lib/dialog.dart AlertDialog for Board Deletion */}
+      <FlAlertDialog
         open={Boolean(pendingDeleteBoard)}
         title={
           pendingDeleteBoard
@@ -247,8 +247,8 @@ export function App() {
         onConfirm={() => void handleConfirmDelete()}
       />
 
-      {/* Top-Center Floating Frosted Glass HUD Toast */}
-      <AppleHudToast toast={toast} onDismiss={dismissToast} />
+      {/* Top-Center Liquid Glass Banner Toast */}
+      <FlBannerToast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }

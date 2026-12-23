@@ -28,13 +28,14 @@ pub const fn resolve_is_dark(theme: ThemeMode, system_uses_dark: bool) -> bool {
     }
 }
 
-/// Light-mode frosted Acrylic RGBA tint (clean, bright Apple frosted light glass).
-pub const ACRYLIC_TINT_LIGHT: (u8, u8, u8, u8) = (246, 246, 250, 138);
+/// Light-mode Acrylic RGBA tint for Windows 10 and Windows 11 Mica fallback
+/// (bright, clean translucent backdrop behind sidebar/header).
+pub const ACRYLIC_TINT_LIGHT: (u8, u8, u8, u8) = (243, 243, 247, 210);
 
-/// Dark-mode frosted Acrylic RGBA tint (deep, crisp macOS dark frosted glass).
-pub const ACRYLIC_TINT_DARK: (u8, u8, u8, u8) = (22, 22, 26, 152);
+/// Dark-mode Acrylic RGBA tint for Windows 10 and Windows 11 Mica fallback.
+pub const ACRYLIC_TINT_DARK: (u8, u8, u8, u8) = (22, 22, 26, 215);
 
-/// Returns the frosted Acrylic RGBA tint for the resolved light/dark mode.
+/// Returns the Acrylic RGBA tint for the resolved light/dark mode.
 #[must_use]
 pub const fn acrylic_tint(is_dark: bool) -> (u8, u8, u8, u8) {
     if is_dark {
@@ -44,21 +45,17 @@ pub const fn acrylic_tint(is_dark: bool) -> (u8, u8, u8, u8) {
     }
 }
 
-/// Applies native Windows frosted Acrylic (`window_vibrancy::apply_acrylic`) as
-/// the primary material on both Windows 10 and Windows 11, gracefully falling
-/// back to Windows 11 Mica (`apply_mica`) if Acrylic is unavailable. Always
-/// degrades cleanly without panicking when DWM transparency is disabled.
+/// Applies native Windows Mica on Windows 11 (`build >= 22000`, falling back to
+/// Acrylic if Mica fails) and Acrylic on Windows 10 (`build < 22000`).
+/// Always degrades cleanly without panicking when DWM transparency is disabled.
 #[cfg(windows)]
 pub fn apply_window_material(window: &WebviewWindow, theme: ThemeMode) {
     let is_dark = resolve_is_dark(theme, detect_system_dark_mode());
     let build = detect_windows_build_number();
     let tint = acrylic_tint(is_dark);
 
-    // Synchronize the native Win32 DWM immersive dark-mode attribute first.
-    // On Windows 11 22H2+ (build >= 22523), `window_vibrancy::apply_acrylic`
-    // uses `DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_TRANSIENTWINDOW` without setting
-    // `DWMWA_USE_IMMERSIVE_DARK_MODE`, so updating the window theme ensures live
-    // light/dark toggling updates the native Acrylic backdrop immediately.
+    // Synchronize the native Win32 DWM immersive dark-mode attribute first so
+    // Windows 11 dark/light backdrop switches cleanly at runtime.
     let target_theme = if is_dark {
         tauri::Theme::Dark
     } else {
@@ -69,23 +66,30 @@ pub fn apply_window_material(window: &WebviewWindow, theme: ThemeMode) {
             ?build,
             is_dark,
             error = %err,
-            "failed to update native window theme before applying Acrylic"
+            "failed to update native window theme before applying backdrop material"
         );
     }
 
-    // `window_vibrancy::apply_acrylic` overwrites the DWM system backdrop type
-    // (Win11 22H2+) or `SetWindowCompositionAttribute` accent policy (Win10 /
-    // Win11 21H2) directly without requiring `clear_acrylic`, avoiding flicker
-    // during runtime theme toggles.
+    if build.is_some_and(is_windows_11_build) {
+        match window_vibrancy::apply_mica(window, Some(is_dark)) {
+            Ok(()) => {
+                debug!(?build, is_dark, "applied Windows 11 Mica material");
+                return;
+            }
+            Err(err) => {
+                warn!(
+                    ?build,
+                    is_dark,
+                    error = %err,
+                    "apply_mica failed on Windows 11; falling back to Acrylic material"
+                );
+            }
+        }
+    }
+
     match window_vibrancy::apply_acrylic(window, Some(tint)) {
         Ok(()) => {
-            debug!(
-                ?build,
-                is_dark,
-                ?tint,
-                "applied Windows frosted Acrylic material"
-            );
-            return;
+            debug!(?build, is_dark, ?tint, "applied Windows Acrylic material");
         }
         Err(err) => {
             warn!(
@@ -93,31 +97,9 @@ pub fn apply_window_material(window: &WebviewWindow, theme: ThemeMode) {
                 is_dark,
                 ?tint,
                 error = %err,
-                "apply_acrylic failed; checking Windows 11 Mica fallback"
+                "apply_acrylic unavailable (e.g. DWM transparency disabled); continuing with CSS fallback"
             );
         }
-    }
-
-    if build.is_some_and(is_windows_11_build) {
-        match window_vibrancy::apply_mica(window, Some(is_dark)) {
-            Ok(()) => {
-                debug!(?build, is_dark, "applied Windows 11 Mica fallback material");
-            }
-            Err(err) => {
-                warn!(
-                    ?build,
-                    is_dark,
-                    error = %err,
-                    "apply_mica fallback unavailable (e.g. DWM transparency disabled); continuing with CSS fallback"
-                );
-            }
-        }
-    } else {
-        warn!(
-            ?build,
-            is_dark,
-            "Acrylic unavailable and Mica unsupported on this Windows build; continuing with CSS fallback"
-        );
     }
 }
 
@@ -270,8 +252,8 @@ mod tests {
     }
 
     #[test]
-    fn returns_refined_frosted_acrylic_tints_for_light_and_dark() {
-        assert_eq!(acrylic_tint(false), (246, 246, 250, 138));
-        assert_eq!(acrylic_tint(true), (22, 22, 26, 152));
+    fn returns_clean_acrylic_tints_for_light_and_dark() {
+        assert_eq!(acrylic_tint(false), (243, 243, 247, 210));
+        assert_eq!(acrylic_tint(true), (22, 22, 26, 215));
     }
 }

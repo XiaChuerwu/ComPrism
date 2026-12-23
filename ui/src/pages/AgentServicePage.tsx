@@ -1,8 +1,12 @@
 import { useMemo, useState } from "react";
 import type { ApiServiceInfoDto, BoardViewDto } from "../types/domain";
-import { IosSegmentedControl } from "../components/AppleControls";
+import { FlSegmentedControl } from "../components/AppleControls";
 import { CopyPill } from "../components/CopyPill";
-import { GlassCard } from "../components/GlassCard";
+import {
+  DashboardBlock,
+  DashboardCard,
+  DashboardChip,
+} from "../components/GlassCard";
 import { CheckIcon, FolderIcon, TerminalPathIcon } from "../components/Icons";
 
 interface AgentServicePageProps {
@@ -172,69 +176,48 @@ export function AgentServicePage({
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Crisp Heading — ZERO lecturing subtitle */}
+      {/* Crisp FlClash Header */}
       <div className="shrink-0">
-        <h1
-          className="text-[20px] font-semibold leading-tight tracking-[-0.02em]"
-          style={{ color: "var(--text-primary)" }}
-        >
-          Agent 服务
-        </h1>
+        <h1 className="fl-page-title">Agent 服务</h1>
       </div>
 
-      {/* Scrollable Sections */}
-      <div className="apple-scroll mt-5 flex-1 overflow-y-auto pr-1 pb-3">
+      {/* Scrollable FlClash listGroup cards */}
+      <div className="apple-scroll mt-5 flex-1 overflow-y-auto pr-1 pb-4">
         <div className="flex flex-col gap-5">
           {/* Section 1: Endpoints */}
           <section aria-label="本地端点">
-            <div
-              className="mb-2 px-1 text-[12.5px] font-medium"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              本地端点
-            </div>
-            <GlassCard padding="none">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="status-dot"
-                    style={{
-                      background: apiService.running
-                        ? "var(--status-green)"
-                        : "var(--status-red)",
-                    }}
-                  />
-                  <span
-                    className="text-[13px] font-medium"
-                    style={{ color: "var(--text-primary)" }}
-                  >
-                    {apiService.running ? "运行中" : "已停止"}
-                  </span>
-                </div>
+            <div className="fl-section-title mb-2.5 px-2">本地端点</div>
+            <DashboardCard variant="group" padding="none">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                <DashboardChip
+                  label={apiService.running ? "运行中" : "已停止"}
+                  tone={apiService.running ? "ok" : "error"}
+                  dot
+                />
                 <span
-                  className="text-[12px]"
-                  style={{ color: "var(--text-tertiary)" }}
+                  className="text-[12.5px]"
+                  style={{ color: "var(--on-surface-muted)" }}
                 >
                   serial_list · serial_exec · serial_read · serial_send_key
                 </span>
               </div>
 
               <div
-                className="ml-4"
-                style={{ borderTop: "1px solid var(--hairline)" }}
+                className="mx-5"
+                style={{ borderTop: "1px solid var(--outline-variant)" }}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                 <div className="min-w-0">
                   <div
-                    className="text-[11.5px]"
-                    style={{ color: "var(--text-tertiary)" }}
+                    className="text-[12px]"
+                    style={{ color: "var(--on-surface-variant)" }}
                   >
                     HTTP API
                   </div>
                   <div
-                    className="mt-0.5 truncate text-[13px] font-medium tabular-nums selectable"
-                    style={{ color: "var(--text-primary)" }}
+                    className="mt-0.5 truncate text-[14px] font-medium tabular-nums selectable"
+                    style={{ color: "var(--on-surface)" }}
                   >
                     {apiService.httpBaseUrl}
                   </div>
@@ -248,21 +231,21 @@ export function AgentServicePage({
               </div>
 
               <div
-                className="ml-4"
-                style={{ borderTop: "1px solid var(--hairline)" }}
+                className="mx-5"
+                style={{ borderTop: "1px solid var(--outline-variant)" }}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                 <div className="min-w-0">
                   <div
-                    className="text-[11.5px]"
-                    style={{ color: "var(--text-tertiary)" }}
+                    className="text-[12px]"
+                    style={{ color: "var(--on-surface-variant)" }}
                   >
                     MCP Streamable HTTP
                   </div>
                   <div
-                    className="mt-0.5 truncate text-[13px] font-medium tabular-nums selectable"
-                    style={{ color: "var(--text-primary)" }}
+                    className="mt-0.5 truncate text-[14px] font-medium tabular-nums selectable"
+                    style={{ color: "var(--on-surface)" }}
                   >
                     {apiService.mcpUrl}
                   </div>
@@ -274,41 +257,37 @@ export function AgentServicePage({
                   onError={onCopyError}
                 />
               </div>
-            </GlassCard>
+            </DashboardCard>
           </section>
 
-          {/* Section 2: MCP Config */}
+          {/* Section 2: MCP Client Config */}
           <section aria-label="MCP 客户端配置">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2.5 px-1">
-              <span
-                className="text-[12.5px] font-medium"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                MCP 配置
-              </span>
-              <IosSegmentedControl
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2.5 px-2">
+              <span className="fl-section-title">MCP 客户端配置</span>
+              <FlSegmentedControl
                 options={CLIENT_OPTIONS}
                 value={clientTab}
                 onChange={setClientTab}
+                surface="page"
+                size="sm"
                 ariaLabel="选择 MCP 客户端"
               />
             </div>
 
-            <GlassCard padding="none">
-              <div
-                className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5"
-                style={{ borderBottom: "1px solid var(--hairline)" }}
-              >
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <IosSegmentedControl
+            <DashboardCard variant="group" padding="md">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <FlSegmentedControl
                     options={TRANSPORT_OPTIONS}
                     value={transport}
                     onChange={setTransport}
+                    surface="card"
+                    size="sm"
                     ariaLabel="选择 MCP 传输模式"
                   />
                   <span
-                    className="text-[12px]"
-                    style={{ color: "var(--text-tertiary)" }}
+                    className="text-[12.5px]"
+                    style={{ color: "var(--on-surface-muted)" }}
                   >
                     {activeSnippet.fileHint}
                   </span>
@@ -322,20 +301,17 @@ export function AgentServicePage({
               </div>
 
               {clientTab === "claude" && transport === "http" && (
-                <div
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5"
-                  style={{ borderBottom: "1px solid var(--hairline)" }}
-                >
+                <DashboardBlock className="mt-3 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <div
-                      className="text-[11.5px]"
-                      style={{ color: "var(--text-tertiary)" }}
+                      className="text-[12px]"
+                      style={{ color: "var(--on-surface-variant)" }}
                     >
                       命令行快捷添加
                     </div>
                     <code
-                      className="mt-0.5 block truncate text-[12px] selectable"
-                      style={{ color: "var(--text-primary)" }}
+                      className="mt-0.5 block truncate text-[12.5px] selectable"
+                      style={{ color: "var(--on-surface)" }}
                     >
                       {snippets.claudeCliCmd}
                     </code>
@@ -344,68 +320,57 @@ export function AgentServicePage({
                     text={snippets.claudeCliCmd}
                     label="复制"
                     size="xs"
+                    surface="block"
                     onError={onCopyError}
                   />
-                </div>
+                </DashboardBlock>
               )}
 
-              <pre
-                className="apple-scroll code-surface selectable m-0 overflow-x-auto rounded-b-[13px] p-3.5 text-[12px] leading-relaxed"
-                style={{
-                  background: "var(--code-bg)",
-                  color: "var(--text-primary)",
-                }}
-              >
-                <code>{activeSnippet.code}</code>
-              </pre>
-            </GlassCard>
+              <DashboardBlock className="mt-3 overflow-hidden">
+                <pre
+                  className="apple-scroll code-surface selectable m-0 overflow-x-auto p-4 text-[12.5px] leading-relaxed"
+                  style={{ color: "var(--on-surface)" }}
+                >
+                  <code>{activeSnippet.code}</code>
+                </pre>
+              </DashboardBlock>
+            </DashboardCard>
           </section>
 
           {/* Section 3: cprism CLI */}
-          <section aria-label="cprism CLI">
-            <div className="mb-2 flex items-baseline justify-between px-1">
-              <span
-                className="text-[12.5px] font-medium"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                cprism CLI
-              </span>
+          <section aria-label="cprism 命令行">
+            <div className="mb-2.5 flex items-center justify-between px-2">
+              <span className="fl-section-title">cprism 命令行</span>
               {apiService.cliInPath && (
-                <span
-                  className="inline-flex items-center gap-1 text-[11.5px] font-medium"
-                  style={{ color: "var(--status-green-text)" }}
-                >
-                  <CheckIcon size={12} />
-                  已在 PATH 中
-                </span>
+                <DashboardChip label="已在 PATH 中" tone="ok" />
               )}
             </div>
 
-            <GlassCard padding="none">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <DashboardCard variant="group" padding="none">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <div
-                    className="text-[13px] font-medium"
-                    style={{ color: "var(--text-primary)" }}
+                    className="text-[14px] font-medium"
+                    style={{ color: "var(--on-surface)" }}
                   >
                     可执行文件路径
                   </div>
                   <div
-                    className="mt-0.5 truncate text-[11.5px] tabular-nums selectable"
-                    style={{ color: "var(--text-secondary)" }}
+                    className="mt-0.5 truncate text-[12.5px] tabular-nums selectable"
+                    style={{ color: "var(--on-surface-variant)" }}
                     title={apiService.cliPath ?? "与主程序同目录"}
                   >
                     {apiService.cliPath ?? "与主程序同目录"}
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={onOpenCliDir}
-                    className="apple-btn-secondary h-[28px] px-2.5 text-[12px]"
+                    className="fl-btn-tonal h-[32px] px-3.5 text-[12.5px]"
                   >
-                    <FolderIcon size={13} />
+                    <FolderIcon size={14} />
                     <span>打开目录</span>
                   </button>
 
@@ -415,19 +380,19 @@ export function AgentServicePage({
                     onClick={() => void handleAddPath()}
                     className={
                       apiService.cliInPath
-                        ? "apple-btn-secondary h-[28px] px-2.5 text-[12px]"
-                        : "apple-btn-primary h-[28px] px-2.5 text-[12px]"
+                        ? "fl-btn-tonal h-[32px] px-3.5 text-[12.5px]"
+                        : "fl-btn-primary h-[32px] px-3.5 text-[12.5px]"
                     }
                     style={
                       apiService.cliInPath
-                        ? { color: "var(--status-green-text)" }
+                        ? { background: "var(--ok-fill)", color: "var(--ok-ink)" }
                         : undefined
                     }
                   >
                     {apiService.cliInPath ? (
-                      <CheckIcon size={13} />
+                      <CheckIcon size={14} />
                     ) : (
-                      <TerminalPathIcon size={13} />
+                      <TerminalPathIcon size={14} />
                     )}
                     <span>
                       {addingPath
@@ -443,20 +408,20 @@ export function AgentServicePage({
               {cliCommands.map((item) => (
                 <div key={item.cmd}>
                   <div
-                    className="ml-4"
-                    style={{ borderTop: "1px solid var(--hairline)" }}
+                    className="mx-5"
+                    style={{ borderTop: "1px solid var(--outline-variant)" }}
                   />
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                     <div className="min-w-0 flex-1">
                       <div
-                        className="text-[11.5px]"
-                        style={{ color: "var(--text-tertiary)" }}
+                        className="text-[12px]"
+                        style={{ color: "var(--on-surface-variant)" }}
                       >
                         {item.label}
                       </div>
                       <code
-                        className="mt-0.5 block truncate text-[12px] selectable"
-                        style={{ color: "var(--text-primary)" }}
+                        className="mt-0.5 block truncate text-[12.5px] selectable"
+                        style={{ color: "var(--on-surface)" }}
                       >
                         {item.cmd}
                       </code>
@@ -470,7 +435,7 @@ export function AgentServicePage({
                   </div>
                 </div>
               ))}
-            </GlassCard>
+            </DashboardCard>
           </section>
         </div>
       </div>

@@ -70,18 +70,15 @@ export function TitleBar() {
   }, []);
 
   return (
-    <header
-      className="flex shrink-0 items-center justify-between select-none"
-      style={{ height: "var(--titlebar-height)" }}
-    >
-      {/* Quiet full-width drag region on the right content column */}
+    <header className="fl-window-header">
+      {/* Full-width draggable window chrome region */}
       <div
         data-tauri-drag-region
         onDoubleClick={isTauriRuntime() ? undefined : handleToggleMaximize}
         className="h-full flex-1"
       />
 
-      {/* Standard Windows top-right 3 controls ONLY (Min / Max-Restore / Close) */}
+      {/* Standard Windows top-right 3 caption buttons ONLY (Min / Max-Restore / Close) */}
       <div className="flex h-full shrink-0 items-stretch">
         <button
           type="button"

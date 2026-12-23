@@ -56,7 +56,7 @@ pub fn sanitize_window_bounds(bounds: Option<WindowBounds>) -> ResolvedWindowBou
 }
 
 /// Focuses the existing `"main"` window or recreates it on demand with saved
-/// bounds, native Acrylic/Mica vibrancy, and a Destroy-on-Close hook.
+/// bounds, native Mica/Acrylic vibrancy, and a Destroy-on-Close hook.
 pub fn ensure_main_window(app: &AppHandle) {
     let state = app.state::<Arc<DesktopState>>();
 
