@@ -56,7 +56,7 @@ pub fn sanitize_window_bounds(bounds: Option<WindowBounds>) -> ResolvedWindowBou
 }
 
 /// Focuses the existing `"main"` window or recreates it on demand with saved
-/// bounds, native Mica/Acrylic vibrancy, and a Destroy-on-Close hook.
+/// bounds, native Acrylic/Mica vibrancy, and a Destroy-on-Close hook.
 pub fn ensure_main_window(app: &AppHandle) {
     let state = app.state::<Arc<DesktopState>>();
 
@@ -75,6 +75,7 @@ pub fn ensure_main_window(app: &AppHandle) {
         WebviewWindowBuilder::new(app, MAIN_WINDOW_LABEL, WebviewUrl::App("index.html".into()))
             .title("ComPrism")
             .transparent(true)
+            .background_color(tauri::window::Color(0, 0, 0, 0))
             .decorations(false)
             .resizable(true)
             .min_inner_size(f64::from(MIN_WINDOW_WIDTH), f64::from(MIN_WINDOW_HEIGHT))

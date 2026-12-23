@@ -7,7 +7,7 @@ interface CopyPillProps {
   label?: string;
   copiedLabel?: string;
   tabular?: boolean;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
   className?: string;
   onError?: (err: unknown) => void;
 }
@@ -49,7 +49,11 @@ export function CopyPill({
   }, [text, onError]);
 
   const sizeClass =
-    size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-3 py-1.5 text-[12.5px]";
+    size === "xs"
+      ? "px-2 py-0.5 text-[11.5px] rounded-[6px]"
+      : size === "sm"
+        ? "px-2.5 py-1 text-[12px]"
+        : "px-3 py-1.5 text-[12.5px]";
 
   return (
     <button
@@ -64,9 +68,15 @@ export function CopyPill({
       <span className="truncate">{copied ? copiedLabel : (label ?? text)}</span>
       <span
         className="shrink-0"
-        style={{ color: copied ? "var(--status-green)" : "var(--text-secondary)" }}
+        style={{
+          color: copied ? "var(--status-green)" : "var(--text-tertiary)",
+        }}
       >
-        {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+        {copied ? (
+          <CheckIcon size={size === "xs" ? 11.5 : 12.5} />
+        ) : (
+          <CopyIcon size={size === "xs" ? 11.5 : 12.5} />
+        )}
       </span>
     </button>
   );

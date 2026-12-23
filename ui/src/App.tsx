@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { formatErrorMessage } from "./api/tauri";
+import { AppleAlertSheet, AppleHudToast } from "./components/AppleControls";
 import { BoardEditModal } from "./components/BoardEditModal";
-import { CloseIcon, SpinnerIcon } from "./components/Icons";
+import { SpinnerIcon } from "./components/Icons";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
 import { useDashboardSnapshot } from "./hooks/useDashboardSnapshot";
@@ -53,7 +54,7 @@ export function App() {
   const [editingBoard, setEditingBoard] = useState<BoardViewDto | null>(null);
   const [modalInitialPort, setModalInitialPort] = useState<DetectedPortDto | null>(null);
 
-  // Delete confirmation modal state
+  // Delete confirmation alert sheet state
   const [pendingDeleteBoard, setPendingDeleteBoard] = useState<BoardViewDto | null>(null);
 
   const effectiveTheme: ThemeMode =
@@ -115,24 +116,26 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <TitleBar />
+      {/* Full-height FlClash / macOS translucent sidebar */}
+      <Sidebar
+        activePage={activePage}
+        onSelectPage={setActivePage}
+        apiRunning={snapshot?.apiService.running ?? false}
+        apiPort={snapshot?.apiService.port ?? 4000}
+        activeBoardsCount={activeBoardsCount}
+        totalBoardsCount={snapshot?.boards.length ?? 0}
+        appVersion={snapshot?.appVersion ?? "0.1.0"}
+      />
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <Sidebar
-          activePage={activePage}
-          onSelectPage={setActivePage}
-          apiRunning={snapshot?.apiService.running ?? false}
-          apiPort={snapshot?.apiService.port ?? 4000}
-          activeBoardsCount={activeBoardsCount}
-          totalBoardsCount={snapshot?.boards.length ?? 0}
-          appVersion={snapshot?.appVersion ?? "0.1.0"}
-        />
+      {/* Right content column with quiet top drag bar + standard 3 Windows buttons */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <TitleBar />
 
-        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden px-7 py-6">
+        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden px-6 pt-1 pb-5">
           {loading || !snapshot ? (
             <div className="flex h-full flex-col items-center justify-center gap-3">
               <SpinnerIcon
-                size={22}
+                size={20}
                 className="animate-spin"
                 style={{ color: "var(--accent)" }}
               />
@@ -140,7 +143,7 @@ export function App() {
                 className="text-[13px]"
                 style={{ color: "var(--text-secondary)" }}
               >
-                正在从 Rust 内核同步设备状态...
+                正在同步设备状态...
               </div>
               {!loading && !snapshot && (
                 <button
@@ -224,83 +227,28 @@ export function App() {
         />
       )}
 
-      {/* Delete Board Confirmation Modal */}
-      {pendingDeleteBoard && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: "var(--modal-scrim)" }}
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setPendingDeleteBoard(null);
-          }}
-        >
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            className="apple-modal w-full max-w-[380px] p-5"
-          >
-            <h2
-              className="text-[15.5px] font-semibold tracking-[-0.01em]"
-              style={{ color: "var(--text-primary)" }}
-            >
-              移除开发板「{pendingDeleteBoard.alias}」？
-            </h2>
-            <p
-              className="mt-2 text-[13px] leading-relaxed tabular-nums"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              将停止 {pendingDeleteBoard.portName} 的串口共享并关闭本地 TCP 监听端口{" "}
-              {pendingDeleteBoard.tcpPort}。随时可重新添加。
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setPendingDeleteBoard(null)}
-                className="apple-btn-secondary px-3.5 py-1.5 text-[13px]"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleConfirmDelete()}
-                className="apple-btn-destructive px-3.5 py-1.5 text-[13px]"
-              >
-                确认移除
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Compact macOS/iOS Frosted Alert Sheet for Board Deletion */}
+      <AppleAlertSheet
+        open={Boolean(pendingDeleteBoard)}
+        title={
+          pendingDeleteBoard
+            ? `删除「${pendingDeleteBoard.alias}」？`
+            : ""
+        }
+        message={
+          pendingDeleteBoard
+            ? `将停止 ${pendingDeleteBoard.portName} 共享并关闭端口 ${pendingDeleteBoard.tcpPort}`
+            : ""
+        }
+        cancelLabel="取消"
+        confirmLabel="删除"
+        destructive
+        onCancel={() => setPendingDeleteBoard(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
 
-      {/* Neutral Elevated Toast */}
-      {toast && (
-        <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex justify-end">
-          <div
-            className="apple-modal pointer-events-auto flex max-w-[420px] items-center gap-2.5 rounded-[12px] px-3.5 py-2.5 text-[13px] font-medium"
-            style={{ color: "var(--text-primary)" }}
-          >
-            <span
-              className="status-dot"
-              style={{
-                background:
-                  toast.kind === "error"
-                    ? "var(--status-red)"
-                    : toast.kind === "success"
-                      ? "var(--status-green)"
-                      : "var(--accent)",
-              }}
-            />
-            <span className="leading-snug">{toast.text}</span>
-            <button
-              type="button"
-              onClick={dismissToast}
-              aria-label="关闭提示"
-              className="apple-icon-btn h-6 w-6 shrink-0"
-            >
-              <CloseIcon size={13} />
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Top-Center Floating Frosted Glass HUD Toast */}
+      <AppleHudToast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }

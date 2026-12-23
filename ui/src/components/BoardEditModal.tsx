@@ -15,8 +15,13 @@ import {
   suggestBoardAlias,
   suggestNextTcpPort,
 } from "../utils/format";
+import {
+  AppleSelect,
+  AppleStepper,
+  IosSwitch,
+  type AppleSelectOption,
+} from "./AppleControls";
 import { ChevronDownIcon, CloseIcon, UsbPortIcon } from "./Icons";
-import { IosSwitch } from "./IosControls";
 
 interface BoardEditModalProps {
   open: boolean;
@@ -28,6 +33,30 @@ interface BoardEditModalProps {
   onClose: () => void;
   onSubmit: (input: UpsertBoardInput) => Promise<boolean>;
 }
+
+const DATA_BITS_OPTIONS: ReadonlyArray<AppleSelectOption<DataBits>> = [
+  { value: "eight", label: "8 位" },
+  { value: "seven", label: "7 位" },
+  { value: "six", label: "6 位" },
+  { value: "five", label: "5 位" },
+];
+
+const PARITY_OPTIONS: ReadonlyArray<AppleSelectOption<Parity>> = [
+  { value: "none", label: "无校验", caption: "None" },
+  { value: "odd", label: "奇校验", caption: "Odd" },
+  { value: "even", label: "偶校验", caption: "Even" },
+];
+
+const STOP_BITS_OPTIONS: ReadonlyArray<AppleSelectOption<StopBits>> = [
+  { value: "one", label: "1 位" },
+  { value: "two", label: "2 位" },
+];
+
+const FLOW_CONTROL_OPTIONS: ReadonlyArray<AppleSelectOption<FlowControl>> = [
+  { value: "none", label: "无流控", caption: "None" },
+  { value: "software", label: "软件流控", caption: "XON/XOFF" },
+  { value: "hardware", label: "硬件流控", caption: "RTS/CTS" },
+];
 
 export function BoardEditModal({
   open,
@@ -161,11 +190,27 @@ export function BoardEditModal({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
+
+  const baudOptions = useMemo<AppleSelectOption<string>[]>(() => {
+    const base: AppleSelectOption<string>[] = COMMON_BAUD_RATES.map((rate) => ({
+      value: String(rate),
+      label: String(rate),
+    }));
+    if (!COMMON_BAUD_RATES.includes(baudRate)) {
+      base.push({
+        value: String(baudRate),
+        label: String(baudRate),
+        caption: "自定义",
+      });
+    }
+    return base;
+  }, [baudRate]);
 
   if (!open) return null;
 
@@ -196,18 +241,18 @@ export function BoardEditModal({
       return;
     }
     if (!Number.isInteger(tcpPort) || tcpPort < 1024 || tcpPort > 65535) {
-      setError("本地共享 TCP 端口需在 1024 ~ 65535 之间");
+      setError("本地 TCP 端口需在 1024 ~ 65535 之间");
       return;
     }
     if (tcpPort === apiBindPort) {
-      setError(`TCP 端口 ${tcpPort} 与本地 Agent 服务端口冲突，请更换`);
+      setError(`端口 ${tcpPort} 与 Agent 服务端口冲突`);
       return;
     }
     const conflictBoard = existingBoards.find(
       (b) => b.id !== editingBoard?.id && b.tcpPort === tcpPort,
     );
     if (conflictBoard) {
-      setError(`TCP 端口 ${tcpPort} 已被「${conflictBoard.alias}」占用`);
+      setError(`端口 ${tcpPort} 已被「${conflictBoard.alias}」占用`);
       return;
     }
     const conflictPort = existingBoards.find(
@@ -249,6 +294,7 @@ export function BoardEditModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: "var(--modal-scrim)" }}
       onMouseDown={(e) => {
+        if (e.defaultPrevented) return;
         if (e.target === e.currentTarget) onClose();
       }}
     >
@@ -256,21 +302,16 @@ export function BoardEditModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="board-modal-title"
-        className="apple-modal apple-scroll max-h-[calc(100vh-32px)] w-full max-w-[480px] overflow-y-auto p-5"
+        className="liquid-popover apple-scroll max-h-[calc(100vh-32px)] w-full max-w-[464px] overflow-y-auto rounded-[16px] p-5"
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2
-              id="board-modal-title"
-              className="text-[16px] font-semibold tracking-[-0.015em]"
-              style={{ color: "var(--text-primary)" }}
-            >
-              {editingBoard ? "编辑设备串口" : "添加设备串口"}
-            </h2>
-            <p className="mt-1 text-[12px]" style={{ color: "var(--text-secondary)" }}>
-              配置完成后通过本地 TCP 端口与 AI Agent 共享串口
-            </p>
+        <div className="flex items-center justify-between gap-3">
+          <div
+            id="board-modal-title"
+            className="text-[16px] font-semibold tracking-[-0.015em]"
+            style={{ color: "var(--text-primary)" }}
+          >
+            {editingBoard ? "编辑设备串口" : "添加设备串口"}
           </div>
           <button
             type="button"
@@ -278,16 +319,16 @@ export function BoardEditModal({
             aria-label="关闭弹窗"
             className="apple-icon-btn"
           >
-            <CloseIcon size={16} />
+            <CloseIcon size={15} />
           </button>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 flex flex-col gap-4">
+        <form onSubmit={(e) => void handleSubmit(e)} className="mt-4 flex flex-col gap-3.5">
           {/* Quick-pick detected unconfigured COM ports */}
           {!editingBoard && unconfiguredPorts.length > 0 && (
             <div>
               <div
-                className="mb-2 text-[12px] font-medium"
+                className="mb-1.5 text-[12px] font-medium"
                 style={{ color: "var(--text-secondary)" }}
               >
                 发现的新串口
@@ -301,18 +342,18 @@ export function BoardEditModal({
                       key={port.portName}
                       type="button"
                       onClick={() => handleSelectDetectedPort(port)}
-                      className="apple-btn-secondary max-w-full px-2.5 py-1.5 text-[12px] tabular-nums"
+                      className="apple-btn-secondary max-w-full px-2.5 py-1 text-[12px] tabular-nums"
                       style={{
                         borderColor: selected ? "var(--accent)" : undefined,
                         background: selected ? "var(--accent-soft)" : undefined,
                         color: selected ? "var(--accent)" : "var(--text-primary)",
                       }}
                     >
-                      <UsbPortIcon size={13} />
+                      <UsbPortIcon size={12.5} />
                       <span className="font-semibold">{port.portName}</span>
                       {port.description && (
                         <span
-                          className="max-w-[160px] truncate"
+                          className="max-w-[150px] truncate"
                           style={{ color: "var(--text-secondary)" }}
                         >
                           {port.description}
@@ -339,8 +380,8 @@ export function BoardEditModal({
                 list="comprism-detected-ports"
                 value={portName}
                 onChange={(e) => setPortName(e.target.value)}
-                placeholder="例如 COM3"
-                className="apple-input px-3 py-2 text-[13px] tabular-nums"
+                placeholder="COM3"
+                className="apple-input h-[32px] px-2.5 text-[13px] tabular-nums"
               />
               <datalist id="comprism-detected-ports">
                 {detectedPorts.map((p) => (
@@ -362,68 +403,55 @@ export function BoardEditModal({
                 type="text"
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
-                placeholder="例如 RV1106-主板"
-                className="apple-input px-3 py-2 text-[13px]"
+                placeholder="RV1106-主板"
+                className="apple-input h-[32px] px-2.5 text-[13px]"
               />
             </label>
           </div>
 
           {/* BaudRate + TCP Port row */}
           <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1.5">
               <span
                 className="text-[12px] font-medium"
                 style={{ color: "var(--text-secondary)" }}
               >
                 波特率
               </span>
-              <div className="relative">
-                <select
-                  value={
-                    COMMON_BAUD_RATES.includes(baudRate) ? String(baudRate) : "custom"
-                  }
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    if (!Number.isNaN(val)) setBaudRate(val);
-                  }}
-                  className="apple-input w-full appearance-none px-3 py-2 pr-8 text-[13px] tabular-nums"
-                >
-                  {COMMON_BAUD_RATES.map((rate) => (
-                    <option key={rate} value={rate}>
-                      {rate}
-                    </option>
-                  ))}
-                  {!COMMON_BAUD_RATES.includes(baudRate) && (
-                    <option value="custom">{baudRate}（自定义）</option>
-                  )}
-                </select>
-                <ChevronDownIcon
-                  size={14}
-                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
-                  style={{ color: "var(--text-secondary)" }}
-                />
-              </div>
-            </label>
+              <AppleSelect
+                ariaLabel="波特率"
+                options={baudOptions}
+                value={String(baudRate)}
+                onChange={(val) => {
+                  const num = Number(val);
+                  if (!Number.isNaN(num)) setBaudRate(num);
+                }}
+                tabular
+                className="w-full"
+              />
+            </div>
 
-            <label className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1.5">
               <span
                 className="text-[12px] font-medium"
                 style={{ color: "var(--text-secondary)" }}
               >
-                本地共享 TCP 端口
+                本地 TCP 端口
               </span>
-              <input
-                type="number"
+              <AppleStepper
+                ariaLabel="本地 TCP 端口"
+                value={tcpPort}
                 min={1024}
                 max={65535}
-                value={tcpPort}
-                onChange={(e) => setTcpPort(Number(e.target.value))}
-                className="apple-input px-3 py-2 text-[13px] tabular-nums"
+                step={1}
+                onChange={setTcpPort}
+                inputWidthClass="w-full"
+                className="w-full"
               />
-            </label>
+            </div>
           </div>
 
-          {/* Collapsible advanced serial parameters (separated by hairline, no nested card) */}
+          {/* Collapsible advanced serial parameters */}
           <div
             className="pt-3"
             style={{ borderTop: "1px solid var(--hairline)" }}
@@ -435,77 +463,75 @@ export function BoardEditModal({
               style={{ color: "var(--text-secondary)" }}
             >
               <ChevronDownIcon
-                size={14}
+                size={13.5}
                 className={`transition-transform duration-150 ${showAdvanced ? "rotate-180" : ""}`}
               />
-              <span>高级串口参数（默认 8N1 / 无流控 / 自动重连）</span>
+              <span>高级参数</span>
+              <span
+                className="text-[11.5px] font-normal"
+                style={{ color: "var(--text-tertiary)" }}
+              >
+                8N1 · 无流控 · 热插拔重连
+              </span>
             </button>
 
             {showAdvanced && (
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1">
                   <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
                     数据位
                   </span>
-                  <select
+                  <AppleSelect
+                    ariaLabel="数据位"
+                    options={DATA_BITS_OPTIONS}
                     value={dataBits}
-                    onChange={(e) => setDataBits(e.target.value as DataBits)}
-                    className="apple-input px-2.5 py-1.5 text-[12.5px]"
-                  >
-                    <option value="eight">8</option>
-                    <option value="seven">7</option>
-                    <option value="six">6</option>
-                    <option value="five">5</option>
-                  </select>
-                </label>
+                    onChange={setDataBits}
+                    className="w-full"
+                  />
+                </div>
 
-                <label className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1">
                   <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
                     校验位
                   </span>
-                  <select
+                  <AppleSelect
+                    ariaLabel="校验位"
+                    options={PARITY_OPTIONS}
                     value={parity}
-                    onChange={(e) => setParity(e.target.value as Parity)}
-                    className="apple-input px-2.5 py-1.5 text-[12.5px]"
-                  >
-                    <option value="none">None（无）</option>
-                    <option value="odd">Odd（奇）</option>
-                    <option value="even">Even（偶）</option>
-                  </select>
-                </label>
+                    onChange={setParity}
+                    className="w-full"
+                  />
+                </div>
 
-                <label className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1">
                   <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
                     停止位
                   </span>
-                  <select
+                  <AppleSelect
+                    ariaLabel="停止位"
+                    options={STOP_BITS_OPTIONS}
                     value={stopBits}
-                    onChange={(e) => setStopBits(e.target.value as StopBits)}
-                    className="apple-input px-2.5 py-1.5 text-[12.5px]"
-                  >
-                    <option value="one">1</option>
-                    <option value="two">2</option>
-                  </select>
-                </label>
+                    onChange={setStopBits}
+                    className="w-full"
+                  />
+                </div>
 
-                <label className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1">
                   <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
                     流控
                   </span>
-                  <select
+                  <AppleSelect
+                    ariaLabel="流控"
+                    options={FLOW_CONTROL_OPTIONS}
                     value={flowControl}
-                    onChange={(e) => setFlowControl(e.target.value as FlowControl)}
-                    className="apple-input px-2.5 py-1.5 text-[12.5px]"
-                  >
-                    <option value="none">None（无）</option>
-                    <option value="software">Software (XON/XOFF)</option>
-                    <option value="hardware">Hardware (RTS/CTS)</option>
-                  </select>
-                </label>
+                    onChange={setFlowControl}
+                    className="w-full"
+                  />
+                </div>
 
                 <div className="col-span-2 flex items-center justify-between pt-1">
                   <span className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
-                    USB 热插拔自动重连（保持 TCP 不断线）
+                    USB 热插拔自动重连
                   </span>
                   <IosSwitch
                     checked={autoReconnect}
@@ -517,28 +543,28 @@ export function BoardEditModal({
             )}
           </div>
 
-          {/* Enable immediately row (separated by hairline, no nested card) */}
+          {/* Enable immediately row */}
           <div
-            className="flex items-center justify-between gap-4 pt-3"
+            className="flex items-center justify-between gap-3 pt-3"
             style={{ borderTop: "1px solid var(--hairline)" }}
           >
             <div>
               <div
-                className="text-[13.5px] font-medium"
+                className="text-[13px] font-medium"
                 style={{ color: "var(--text-primary)" }}
               >
-                保存后立即开启共享
+                保存后立即开启
               </div>
               <div
-                className="mt-0.5 text-[12px] tabular-nums"
-                style={{ color: "var(--text-secondary)" }}
+                className="mt-0.5 text-[11.5px] tabular-nums"
+                style={{ color: "var(--text-tertiary)" }}
               >
-                监听 127.0.0.1:{tcpPort} 并向 AI Agent 暴露
+                127.0.0.1:{tcpPort}
               </div>
             </div>
             <IosSwitch
               checked={enabled}
-              ariaLabel="保存后立即开启共享"
+              ariaLabel="保存后立即开启"
               onChange={setEnabled}
             />
           </div>
@@ -556,7 +582,7 @@ export function BoardEditModal({
                 className="font-semibold"
                 style={{ color: "var(--status-red-text)" }}
               >
-                配置错误：
+                错误：
               </span>
               {error}
             </div>
@@ -567,22 +593,22 @@ export function BoardEditModal({
             <button
               type="button"
               onClick={onClose}
-              className="apple-btn-secondary px-4 py-2 text-[13px]"
+              className="apple-btn-secondary px-3.5 py-1.5 text-[13px]"
             >
               取消
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="apple-btn-primary px-4 py-2 text-[13px]"
+              className="apple-btn-primary px-4 py-1.5 text-[13px]"
             >
               {submitting
                 ? "保存中..."
                 : editingBoard
-                  ? "保存修改"
+                  ? "保存"
                   : enabled
                     ? "保存并开启"
-                    : "添加串口"}
+                    : "添加"}
             </button>
           </div>
         </form>

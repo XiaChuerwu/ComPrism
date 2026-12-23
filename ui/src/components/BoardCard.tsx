@@ -1,9 +1,9 @@
 import type { BoardViewDto } from "../types/domain";
 import { cleanHardwareLabel } from "../utils/format";
+import { IosSwitch } from "./AppleControls";
 import { CopyPill } from "./CopyPill";
 import { GlassCard } from "./GlassCard";
 import { EditIcon, PauseIcon, PlayIcon, TrashIcon } from "./Icons";
-import { IosSwitch } from "./IosControls";
 
 interface BoardCardProps {
   board: BoardViewDto;
@@ -25,7 +25,7 @@ function getBoardStatusVisual(board: BoardViewDto): StatusVisual {
   if (!board.enabled) {
     return {
       dotColor: "var(--status-gray)",
-      summary: "未开启",
+      summary: "已关闭",
       summaryColor: "var(--text-tertiary)",
     };
   }
@@ -33,7 +33,7 @@ function getBoardStatusVisual(board: BoardViewDto): StatusVisual {
   if (board.linkState === "reconnecting") {
     return {
       dotColor: "var(--status-orange)",
-      summary: "串口离线 · 重连中",
+      summary: "重连中",
       summaryColor: "var(--status-orange-text)",
     };
   }
@@ -42,8 +42,8 @@ function getBoardStatusVisual(board: BoardViewDto): StatusVisual {
     return {
       dotColor: "var(--status-red)",
       summary: board.coordinatorDetail
-        ? `串口打开失败（${board.coordinatorDetail}）`
-        : "串口打开失败",
+        ? `打开失败 · ${board.coordinatorDetail}`
+        : "打开失败",
       summaryColor: "var(--status-red-text)",
     };
   }
@@ -51,17 +51,17 @@ function getBoardStatusVisual(board: BoardViewDto): StatusVisual {
   if (board.linkState === "disconnected") {
     return {
       dotColor: "var(--status-orange)",
-      summary: "正在连接串口",
+      summary: "连接中",
       summaryColor: "var(--status-orange-text)",
     };
   }
 
-  const clientText = `${board.humanClients} 个终端`;
+  const clientText = `${board.humanClients} 终端`;
 
   if (board.manualPaused || board.coordinatorState === "manual_paused") {
     return {
       dotColor: "var(--status-orange)",
-      summary: `${clientText} · 已手动暂停 AI`,
+      summary: `${clientText} · 已暂停 AI`,
       summaryColor: "var(--status-orange-text)",
     };
   }
@@ -70,7 +70,7 @@ function getBoardStatusVisual(board: BoardViewDto): StatusVisual {
     const cmd = board.lastHumanCmd || board.coordinatorDetail;
     return {
       dotColor: "var(--status-orange)",
-      summary: cmd ? `人工操作中（${cmd}）` : "人工交互保护中",
+      summary: cmd ? `人工 · ${cmd}` : "人工保护中",
       summaryColor: "var(--status-orange-text)",
     };
   }
@@ -79,7 +79,7 @@ function getBoardStatusVisual(board: BoardViewDto): StatusVisual {
     const cmd = board.lastHumanCmd || board.coordinatorDetail;
     return {
       dotColor: "var(--status-orange)",
-      summary: cmd ? `人工输入中（${cmd}）` : "人工输入中",
+      summary: cmd ? `人工 · ${cmd}` : "人工输入中",
       summaryColor: "var(--status-orange-text)",
     };
   }
@@ -125,88 +125,70 @@ export function BoardCard({
       interactive
       padding="md"
       className="flex flex-col justify-between"
-      style={{ opacity: board.enabled ? 1 : 0.85 }}
+      style={{ opacity: board.enabled ? 1 : 0.78 }}
     >
-      {/* Header: Flat 7px status dot + Board alias + Edit/Delete */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span
-              className="status-dot"
-              style={{ background: status.dotColor }}
-            />
-            <h3
-              className="truncate text-[15px] font-semibold tracking-[-0.01em]"
-              style={{ color: "var(--text-primary)" }}
-              title={board.alias}
-            >
-              {board.alias}
-            </h3>
-          </div>
-          <p
-            className="mt-1 truncate text-[12px] tabular-nums"
-            style={{ color: "var(--text-secondary)" }}
-            title={`${board.portName} · ${hwLabel} · ${board.serial.baudRate}`}
+      {/* Row 1: Flat 7px status dot + Alias + right-aligned IosSwitch */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <span
+            className="status-dot"
+            style={{ background: status.dotColor }}
+          />
+          <h3
+            className="truncate text-[15px] font-semibold tracking-[-0.015em]"
+            style={{ color: "var(--text-primary)" }}
+            title={board.alias}
           >
-            <span>{board.portName}</span>
-            <span className="mx-1.5" style={{ color: "var(--text-tertiary)" }}>
-              ·
-            </span>
-            <span>{hwLabel}</span>
-            <span className="mx-1.5" style={{ color: "var(--text-tertiary)" }}>
-              ·
-            </span>
-            <span>{board.serial.baudRate}</span>
-          </p>
+            {board.alias}
+          </h3>
         </div>
-
-        <div className="flex shrink-0 items-center gap-0.5">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onEdit(board)}
-            title="编辑串口配置"
-            aria-label={`编辑 ${board.alias}`}
-            className="apple-icon-btn"
-          >
-            <EditIcon size={14} />
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onDelete(board)}
-            title="移除板卡"
-            aria-label={`移除 ${board.alias}`}
-            className="apple-icon-btn apple-icon-btn-danger"
-          >
-            <TrashIcon size={14} />
-          </button>
-        </div>
+        <IosSwitch
+          checked={board.enabled}
+          disabled={busy}
+          ariaLabel={`${board.enabled ? "关闭" : "开启"} ${board.alias}`}
+          onChange={(next) => onToggleEnabled(board.id, next)}
+        />
       </div>
 
-      {/* Middle: TCP copy action + calm single-line status */}
-      <div className="mt-3.5 flex flex-col gap-2">
-        <div className="flex items-center">
-          <CopyPill
-            text={tcpAddress}
-            label={`TCP ${tcpAddress}`}
-            tabular
-            onError={onCopyError}
-            className="max-w-full"
-          />
-        </div>
-        <div
-          className="truncate text-[12.5px] font-medium"
+      {/* Row 2: Quiet hardware metadata */}
+      <p
+        className="mt-1 truncate text-[12px] tabular-nums"
+        style={{ color: "var(--text-secondary)" }}
+        title={`${board.portName} · ${hwLabel} · ${board.serial.baudRate}`}
+      >
+        <span>{board.portName}</span>
+        <span className="mx-1.5" style={{ color: "var(--text-tertiary)" }}>
+          ·
+        </span>
+        <span>{hwLabel}</span>
+        <span className="mx-1.5" style={{ color: "var(--text-tertiary)" }}>
+          ·
+        </span>
+        <span>{board.serial.baudRate}</span>
+      </p>
+
+      {/* Row 3: Interactive glass address tag + right-aligned concise state */}
+      <div className="mt-3 flex items-center justify-between gap-2.5">
+        <CopyPill
+          text={tcpAddress}
+          label={tcpAddress}
+          size="xs"
+          tabular
+          onError={onCopyError}
+          className="shrink-0"
+        />
+        <span
+          className="min-w-0 truncate text-right text-[12px] font-medium tabular-nums"
           style={{ color: status.summaryColor }}
           title={status.summary}
         >
           {status.summary}
-        </div>
+        </span>
       </div>
 
-      {/* Footer: Pause/Resume AI + real iOS switch */}
+      {/* Row 4: Hairline-separated quiet footer actions */}
       <div
-        className="mt-4 flex items-center justify-between gap-2 pt-3"
+        className="mt-3 flex items-center justify-between gap-2 pt-2.5"
         style={{ borderTop: "1px solid var(--hairline)" }}
       >
         {board.enabled ? (
@@ -214,7 +196,7 @@ export function BoardCard({
             type="button"
             disabled={busy}
             onClick={() => onTogglePause(board.id, !isPausedOrLocked)}
-            className="apple-btn-secondary px-2.5 py-1.5 text-[12px]"
+            className="apple-ghost-action"
             style={{
               color: isPausedOrLocked
                 ? "var(--status-orange-text)"
@@ -229,31 +211,33 @@ export function BoardCard({
             type="button"
             disabled={busy}
             onClick={() => onEdit(board)}
-            className="apple-btn-secondary px-2.5 py-1.5 text-[12px]"
-            style={{ color: "var(--text-secondary)" }}
+            className="apple-ghost-action"
           >
-            <EditIcon size={12} />
             <span>配置参数</span>
           </button>
         )}
 
-        <div className="flex items-center gap-2.5">
-          <span
-            className="text-[12px] font-medium"
-            style={{
-              color: board.enabled
-                ? "var(--status-green-text)"
-                : "var(--text-tertiary)",
-            }}
-          >
-            {board.enabled ? "已开启" : "已关闭"}
-          </span>
-          <IosSwitch
-            checked={board.enabled}
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
             disabled={busy}
-            ariaLabel={`${board.enabled ? "关闭" : "开启"} ${board.alias} 串口共享`}
-            onChange={(next) => onToggleEnabled(board.id, next)}
-          />
+            onClick={() => onEdit(board)}
+            title="编辑"
+            aria-label={`编辑 ${board.alias}`}
+            className="apple-icon-btn h-[26px] w-[26px]"
+          >
+            <EditIcon size={13.5} />
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onDelete(board)}
+            title="删除"
+            aria-label={`删除 ${board.alias}`}
+            className="apple-icon-btn apple-icon-btn-danger h-[26px] w-[26px]"
+          >
+            <TrashIcon size={13.5} />
+          </button>
         </div>
       </div>
     </GlassCard>

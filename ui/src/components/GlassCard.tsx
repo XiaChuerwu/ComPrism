@@ -22,7 +22,7 @@ export function GlassCard({
 }: GlassCardProps) {
   return (
     <div
-      className={`apple-card ${interactive ? "apple-card-interactive" : ""} ${PADDING_MAP[padding]} ${className}`.trim()}
+      className={`liquid-glass ${interactive ? "liquid-glass-interactive" : ""} ${PADDING_MAP[padding]} ${className}`.trim()}
       {...rest}
     >
       {children}

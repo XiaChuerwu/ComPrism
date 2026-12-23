@@ -2,7 +2,6 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCallback, useEffect, useState } from "react";
 import { isTauriRuntime } from "../api/tauri";
 import {
-  PrismLogoIcon,
   WinCloseIcon,
   WinMaximizeIcon,
   WinMinimizeIcon,
@@ -73,31 +72,14 @@ export function TitleBar() {
   return (
     <header
       className="flex shrink-0 items-center justify-between select-none"
-      style={{
-        height: "var(--titlebar-height)",
-        background: "var(--titlebar-bg)",
-        borderBottom: "1px solid var(--hairline)",
-      }}
+      style={{ height: "var(--titlebar-height)" }}
     >
-      {/* Clean draggable window title region */}
+      {/* Quiet full-width drag region on the right content column */}
       <div
         data-tauri-drag-region
         onDoubleClick={isTauriRuntime() ? undefined : handleToggleMaximize}
-        className="flex h-full flex-1 items-center pl-4 pr-3"
-      >
-        <div
-          data-tauri-drag-region
-          className="flex items-center gap-2 pointer-events-none"
-        >
-          <PrismLogoIcon size={15} style={{ color: "var(--accent)" }} />
-          <span
-            className="text-[13px] font-medium tracking-[-0.01em]"
-            style={{ color: "var(--text-primary)" }}
-          >
-            ComPrism
-          </span>
-        </div>
-      </div>
+        className="h-full flex-1"
+      />
 
       {/* Standard Windows top-right 3 controls ONLY (Min / Max-Restore / Close) */}
       <div className="flex h-full shrink-0 items-stretch">
@@ -123,7 +105,7 @@ export function TitleBar() {
           type="button"
           onClick={handleClose}
           aria-label="关闭到托盘"
-          title="关闭（缩入系统托盘后台运行）"
+          title="关闭"
           className="win-ctrl-btn win-ctrl-btn-close"
         >
           <WinCloseIcon />

@@ -3,13 +3,12 @@ import { useLiveLogStream } from "../hooks/useLiveLogStream";
 import type { BoardViewDto, LogEntryDto, LogKind } from "../types/domain";
 import { formatLogTime, stripAnsi } from "../utils/ansi";
 import {
-  ArrowDownIcon,
-  ChevronDownIcon,
-  CloseIcon,
-  SearchIcon,
-  TrashIcon,
-} from "../components/Icons";
-import { IosSegmentedControl } from "../components/IosControls";
+  AppleSearchField,
+  AppleSelect,
+  IosSegmentedControl,
+  type AppleSelectOption,
+} from "../components/AppleControls";
+import { ArrowDownIcon, TrashIcon } from "../components/Icons";
 
 interface LiveLogPageProps {
   boards: BoardViewDto[];
@@ -21,8 +20,8 @@ interface LiveLogPageProps {
 type LogFilterMode = "all" | "events";
 
 const FILTER_OPTIONS = [
-  { value: "all", label: "全部输出" },
-  { value: "events", label: "仅事件" },
+  { value: "all", label: "全部" },
+  { value: "events", label: "事件" },
 ] as const;
 
 const ROW_HEIGHT = 26;
@@ -100,6 +99,16 @@ export function LiveLogPage({
       onSelectBoardId(preferred.id);
     }
   }, [boards, selectedBoardId, onSelectBoardId]);
+
+  const boardOptions = useMemo<AppleSelectOption<string>[]>(
+    () =>
+      boards.map((b) => ({
+        value: b.id,
+        label: b.alias,
+        caption: b.enabled ? b.portName : `${b.portName} · 关`,
+      })),
+    [boards],
+  );
 
   const { entries, loading, error, clearLogs } = useLiveLogStream(
     selectedBoardId,
@@ -222,53 +231,26 @@ export function LiveLogPage({
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Header */}
-      <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-3">
-        <h1
-          className="text-[22px] font-semibold leading-tight tracking-[-0.02em]"
-          style={{ color: "var(--text-primary)" }}
-        >
-          实时日志
-        </h1>
-        <div
-          className="text-[12px] tabular-nums"
-          style={{ color: "var(--text-tertiary)" }}
-        >
-          {filteredRows.length} / {entries.length} 行 · 上限 {logMaxLines}
-        </div>
-      </div>
-
-      {/* Calm Toolbar */}
-      <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-2.5">
+      {/* Single top toolbar */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Board selector */}
-          <div className="relative">
-            <select
-              aria-label="选择开发板"
-              disabled={boards.length === 0}
-              value={selectedBoardId ?? ""}
-              onChange={(e) => onSelectBoardId(e.target.value || null)}
-              className="apple-input appearance-none py-1.5 pl-3 pr-8 text-[13px] font-medium tabular-nums cursor-pointer disabled:opacity-50"
-            >
-              {boards.length === 0 ? (
-                <option value="">暂无已配置板卡</option>
-              ) : (
-                boards.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.alias} ({b.portName})
-                    {b.enabled ? "" : " · 未开启"}
-                  </option>
-                ))
-              )}
-            </select>
-            <ChevronDownIcon
-              size={14}
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
-              style={{ color: "var(--text-secondary)" }}
-            />
-          </div>
+          <h1
+            className="text-[20px] font-semibold leading-tight tracking-[-0.02em]"
+            style={{ color: "var(--text-primary)" }}
+          >
+            实时日志
+          </h1>
 
-          {/* iOS Segmented Control for filter */}
+          <AppleSelect
+            ariaLabel="选择开发板"
+            options={boardOptions}
+            value={selectedBoardId ?? ""}
+            onChange={(val) => onSelectBoardId(val || null)}
+            placeholder="暂无板卡"
+            disabled={boards.length === 0}
+            className="min-w-[148px] max-w-[210px]"
+          />
+
           <IosSegmentedControl
             options={FILTER_OPTIONS}
             value={filterMode}
@@ -278,34 +260,14 @@ export function LiveLogPage({
         </div>
 
         <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-          {/* Search box */}
-          <div className="relative min-w-[180px] max-w-[260px] flex-1">
-            <SearchIcon
-              size={14}
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
-              style={{ color: "var(--text-tertiary)" }}
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="搜索日志..."
-              className="apple-input w-full py-1.5 pl-8 pr-7 text-[12.5px]"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="清空搜索"
-                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer transition-opacity duration-150 hover:opacity-100"
-                style={{ color: "var(--text-secondary)", opacity: 0.7 }}
-              >
-                <CloseIcon size={13} />
-              </button>
-            )}
-          </div>
+          <AppleSearchField
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="搜索日志"
+            ariaLabel="搜索日志"
+            className="min-w-[150px] max-w-[220px] flex-1"
+          />
 
-          {/* Auto-scroll toggle */}
           <button
             type="button"
             onClick={() => {
@@ -315,23 +277,23 @@ export function LiveLogPage({
                 setAutoScroll(false);
               }
             }}
-            className="apple-btn-secondary px-2.5 py-1.5 text-[12.5px]"
+            className="apple-btn-secondary h-[32px] px-2.5 text-[12.5px]"
             style={{
               color: autoScroll ? "var(--accent)" : "var(--text-secondary)",
             }}
-            title="锁定自动滚底"
+            title={autoScroll ? "点击暂停自动滚底" : "点击恢复自动滚底"}
           >
             <ArrowDownIcon size={13} />
-            <span>{autoScroll ? "自动滚底" : "已暂停滚底"}</span>
+            <span>锁底</span>
           </button>
 
-          {/* Clear button */}
           <button
             type="button"
             disabled={!selectedBoardId || entries.length === 0}
             onClick={() => void clearLogs()}
-            className="apple-btn-secondary px-2.5 py-1.5 text-[12.5px]"
+            className="apple-btn-secondary h-[32px] px-2.5 text-[12.5px]"
             style={{ color: "var(--text-secondary)" }}
+            title="清屏"
           >
             <TrashIcon size={13} />
             <span>清屏</span>
@@ -339,15 +301,8 @@ export function LiveLogPage({
         </div>
       </div>
 
-      {/* Border + border-radius + overflow-hidden on the SAME container */}
-      <div
-        className="relative mt-3.5 flex flex-1 flex-col overflow-hidden rounded-[12px]"
-        style={{
-          background: "var(--card-bg)",
-          border: "1px solid var(--hairline)",
-          boxShadow: "var(--card-shadow)",
-        }}
-      >
+      {/* Liquid Glass Log Viewport — border + radius + overflow-hidden on SAME box */}
+      <div className="liquid-glass relative mt-4 flex flex-1 flex-col overflow-hidden rounded-[12px]">
         {error && (
           <div
             className="shrink-0 px-3.5 py-2 text-[12px]"
@@ -361,7 +316,7 @@ export function LiveLogPage({
               className="font-semibold"
               style={{ color: "var(--status-red-text)" }}
             >
-              读取日志失败：
+              读取失败：
             </span>
             {error}
           </div>
@@ -381,7 +336,7 @@ export function LiveLogPage({
                 fontFamily: "var(--font-sans)",
               }}
             >
-              请先在「仪表盘」添加并开启至少一块开发板串口。
+              请先在「仪表盘」添加并开启串口
             </div>
           ) : loading && entries.length === 0 ? (
             <div
@@ -391,7 +346,7 @@ export function LiveLogPage({
                 fontFamily: "var(--font-sans)",
               }}
             >
-              正在加载实时日志...
+              正在加载日志...
             </div>
           ) : filteredRows.length === 0 ? (
             <div
@@ -401,9 +356,7 @@ export function LiveLogPage({
                 fontFamily: "var(--font-sans)",
               }}
             >
-              {entries.length === 0
-                ? "暂无日志输出，串口或 Agent 产生数据后将实时显示在这里。"
-                : "没有匹配当前过滤条件的日志行。"}
+              {entries.length === 0 ? "暂无日志输出" : "无匹配日志"}
             </div>
           ) : (
             <div
@@ -440,7 +393,7 @@ export function LiveLogPage({
                         {row.timeText}
                       </span>
                       <span
-                        className="inline-flex w-[48px] shrink-0 items-center justify-center rounded-[5px] text-[10.5px] font-medium"
+                        className="inline-flex w-[46px] shrink-0 items-center justify-center rounded-[5px] text-[10.5px] font-medium"
                         style={{
                           height: "18px",
                           lineHeight: "18px",
@@ -465,14 +418,27 @@ export function LiveLogPage({
           )}
         </div>
 
-        {/* Floating "Back to bottom" control when user scrolled up */}
+        {/* Quiet bottom-right count bar & floating back-to-bottom trigger */}
+        <div
+          className="flex shrink-0 items-center justify-between px-3.5 py-1.5 text-[11.5px] tabular-nums"
+          style={{
+            borderTop: "1px solid var(--hairline)",
+            color: "var(--text-tertiary)",
+          }}
+        >
+          <span>
+            {filteredRows.length} / {entries.length} 行
+          </span>
+          <span>上限 {logMaxLines}</span>
+        </div>
+
         {!autoScroll && filteredRows.length > 0 && (
           <button
             type="button"
             onClick={jumpToBottom}
-            className="apple-btn-primary absolute bottom-3.5 right-4 px-3 py-1.5 text-[12px]"
+            className="apple-btn-primary absolute right-3.5 bottom-10 h-[28px] px-2.5 text-[12px]"
           >
-            <ArrowDownIcon size={13} />
+            <ArrowDownIcon size={12.5} />
             <span>回到底部</span>
           </button>
         )}

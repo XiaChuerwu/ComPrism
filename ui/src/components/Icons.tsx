@@ -1,10 +1,12 @@
 import type { LucideProps } from "lucide-react";
 import {
+  AlertCircle,
   ArrowDown,
   Check,
   ChevronDown,
   Copy,
   FolderOpen,
+  Info,
   LayoutGrid,
   Loader2,
   Minus,
@@ -52,6 +54,26 @@ export function RefreshIcon({ size = 15, strokeWidth = DEFAULT_STROKE, ...props 
 
 export function PlusIcon({ size = 15, strokeWidth = 1.85, ...props }: LucideProps) {
   return <Plus size={size} strokeWidth={strokeWidth} {...props} />;
+}
+
+export function MinusIcon({ size = 14, strokeWidth = 1.85, ...props }: LucideProps) {
+  return <Minus size={size} strokeWidth={strokeWidth} {...props} />;
+}
+
+export function AlertCircleIcon({
+  size = 15,
+  strokeWidth = DEFAULT_STROKE,
+  ...props
+}: LucideProps) {
+  return <AlertCircle size={size} strokeWidth={strokeWidth} {...props} />;
+}
+
+export function InfoIcon({
+  size = 15,
+  strokeWidth = DEFAULT_STROKE,
+  ...props
+}: LucideProps) {
+  return <Info size={size} strokeWidth={strokeWidth} {...props} />;
 }
 
 export function CopyIcon({ size = 14, strokeWidth = DEFAULT_STROKE, ...props }: LucideProps) {

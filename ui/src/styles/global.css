@@ -31,90 +31,111 @@
   pre {
     font-family: var(--font-code);
   }
+
+  /* Strip any native browser spin arrows if a number input ever appears */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 }
 
-/* Root frameless app canvas: flat neutral tint so Windows 11 Mica shines cleanly underneath */
+/* Root frameless translucent shell: lets live Windows Acrylic breathe across the window */
 .app-shell {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   height: 100%;
   width: 100%;
-  background-color: var(--app-backdrop);
+  background-color: var(--canvas-bg);
   color: var(--text-primary);
   overflow: hidden;
 }
 
-/* Elevated Apple Grouped Card */
-.apple-card {
-  background: var(--card-bg);
-  /* Apple macOS material surface over Windows 11 Mica */
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--hairline);
+/* Full-height FlClash / macOS translucent sidebar rail */
+.liquid-sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-right: 1px solid var(--sidebar-border-right);
+  box-shadow: inset -1px 0 0 var(--sidebar-specular-right);
+}
+
+/* Authentic Apple iOS 26 / macOS Liquid Glass card surface */
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
-  box-shadow:
-    inset 0 1px 0 var(--card-specular),
-    var(--card-shadow);
+  box-shadow: var(--glass-shadow);
   transition:
     background-color 150ms ease,
     border-color 150ms ease;
 }
 
-.apple-card-interactive:hover {
-  background: var(--card-bg-hover);
-  border-color: var(--hairline-strong);
+.liquid-glass-interactive:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
 }
 
-/* Elevated Apple Modal / Dialog / Toast surface */
-.apple-modal {
-  background: var(--card-elevated-bg);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-modal);
-  box-shadow:
-    inset 0 1px 0 var(--card-specular),
-    var(--modal-shadow);
+/* Elevated Floating Liquid Glass Popover / Sheet / HUD */
+.liquid-popover {
+  background: var(--popover-bg);
+  backdrop-filter: blur(36px) saturate(210%);
+  -webkit-backdrop-filter: blur(36px) saturate(210%);
+  border: 1px solid var(--popover-border);
+  box-shadow: var(--popover-shadow);
 }
 
-/* Sidebar navigation row (macOS source-list style) */
+/* Sidebar navigation row with luminous Liquid Glass active capsule */
 .sidebar-nav-item {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  border-radius: var(--radius-control);
-  font-size: 13.5px;
+  gap: 9px;
+  padding: 7.5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    color 150ms ease;
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
 }
 
-.sidebar-nav-item:hover {
-  background: var(--sidebar-hover-bg);
+.sidebar-nav-item:hover:not([data-active="true"]) {
+  background: var(--nav-hover-bg);
   color: var(--text-primary);
 }
 
 .sidebar-nav-item[data-active="true"] {
-  background: var(--sidebar-active-bg);
+  background: var(--nav-active-bg);
+  border-color: var(--nav-active-border);
+  box-shadow: var(--nav-active-shadow);
   color: var(--text-primary);
+  font-weight: 600;
 }
 
-/* Primary button — solid Apple System Blue */
+/* Primary button — Apple System Blue with crisp top highlight */
 .apple-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   background: var(--accent);
   color: #ffffff;
-  border: 1px solid transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(0, 122, 255, 0.22);
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -131,16 +152,17 @@
   cursor: not-allowed;
 }
 
-/* Secondary calm neutral button */
+/* Secondary frosted glass button */
 .apple-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   background: var(--control-bg);
   color: var(--text-primary);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--control-specular);
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -152,7 +174,7 @@
 
 .apple-btn-secondary:hover:not(:disabled) {
   background: var(--control-bg-hover);
-  border-color: var(--hairline-strong);
+  border-color: var(--control-border-hover);
 }
 
 .apple-btn-secondary:disabled {
@@ -160,23 +182,34 @@
   cursor: not-allowed;
 }
 
-/* Destructive action button */
-.apple-btn-destructive {
+/* Quiet borderless inline text action (board card footer, links) */
+.apple-ghost-action {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: var(--status-red);
-  color: #ffffff;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  gap: 5px;
+  padding: 3px 6px;
+  margin-left: -6px;
+  border: none;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  font-size: 12px;
   font-weight: 500;
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: opacity 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
 }
 
-.apple-btn-destructive:hover:not(:disabled) {
-  opacity: 0.88;
+.apple-ghost-action:hover:not(:disabled) {
+  background: var(--row-hover-bg);
+  color: var(--text-primary);
+}
+
+.apple-ghost-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Compact quiet icon button */
@@ -186,7 +219,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-chip);
+  border-radius: 7px;
   color: var(--text-secondary);
   background: transparent;
   border: none;
@@ -197,7 +230,7 @@
 }
 
 .apple-icon-btn:hover:not(:disabled) {
-  background: var(--control-bg);
+  background: var(--control-bg-hover);
   color: var(--text-primary);
 }
 
@@ -207,8 +240,8 @@
 }
 
 .apple-icon-btn-danger:hover:not(:disabled) {
-  background: var(--control-bg);
-  color: var(--status-red);
+  background: var(--control-bg-hover);
+  color: var(--status-red-text);
 }
 
 /* Windows TitleBar standard 3 control buttons */
@@ -236,24 +269,306 @@
   color: #ffffff;
 }
 
-/* Form Input & Select */
+/* Frosted Glass Text Input */
 .apple-input {
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   color: var(--text-primary);
   border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--control-specular);
   transition:
+    background-color 150ms ease,
     border-color 150ms ease,
     box-shadow 150ms ease;
 }
 
+.apple-input::placeholder {
+  color: var(--text-tertiary);
+}
+
 .apple-input:focus {
   outline: none;
+  background: var(--input-bg-focus);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--input-focus);
 }
 
-/* Authentic iOS Toggle Switch: 42x24 track, 20px white knob, crisp 150ms slide */
+/* AppleSelect Trigger & Popover Menu */
+.apple-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--control-specular);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.apple-select-trigger:hover:not(:disabled) {
+  background: var(--control-bg-hover);
+  border-color: var(--control-border-hover);
+}
+
+.apple-select-trigger[aria-expanded="true"],
+.apple-select-trigger:focus-visible {
+  outline: none;
+  background: var(--input-bg-focus);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+.apple-select-trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.apple-select-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-popover-item);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.apple-select-option:hover:not(:disabled),
+.apple-select-option[data-highlighted="true"]:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.apple-select-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* AppleStepper — Unified macOS/iOS translucent numeric stepper */
+.apple-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: 32px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--control-specular);
+  overflow: hidden;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.apple-stepper:focus-within {
+  background: var(--input-bg-focus);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+.apple-stepper-input {
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.apple-stepper-btn {
+  display: inline-flex;
+  width: 26px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-left: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.apple-stepper-btn:hover:not(:disabled) {
+  background: var(--control-bg-hover);
+  color: var(--text-primary);
+}
+
+.apple-stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* AppleSearchField — macOS/iOS translucent search bar */
+.apple-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--search-bg);
+  border: 1px solid transparent;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.apple-search:focus-within {
+  background: var(--search-bg-focus);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+.apple-search-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.apple-search-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.apple-search-clear {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: var(--text-tertiary);
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: opacity 140ms ease;
+}
+
+.apple-search-clear:hover {
+  opacity: 1;
+}
+
+/* AppleTokenField — Unified macOS NSTokenField well */
+.apple-token-well {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  box-shadow: inset 0 1px 0 var(--control-specular);
+  cursor: text;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.apple-token-well:focus-within {
+  background: var(--input-bg-focus);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+.apple-token-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px 0 8px;
+  border-radius: 6px;
+  background: var(--token-bg);
+  border: 1px solid var(--token-border);
+  box-shadow: inset 0 1px 0 var(--control-specular);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.apple-token-remove {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.apple-token-remove:hover {
+  background: var(--row-hover-bg);
+  color: var(--text-primary);
+}
+
+.apple-token-input {
+  min-width: 120px;
+  flex: 1;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.apple-token-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* AppleAlertSheet side-by-side iOS action buttons */
+.apple-alert-btn {
+  display: flex;
+  flex: 1;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.apple-alert-btn:hover {
+  background: var(--row-hover-bg);
+}
+
+/* Authentic iOS Toggle Switch: 42x24 track, 20px white knob */
 .ios-switch {
   position: relative;
   display: inline-flex;
@@ -266,7 +581,7 @@
   background: var(--switch-track-off);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 150ms ease;
+  transition: background-color 160ms ease;
 }
 
 .ios-switch[data-checked="true"] {
@@ -283,16 +598,18 @@
   height: 20px;
   border-radius: 10px;
   background: var(--switch-knob);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.22),
+    0 0.5px 1px rgba(0, 0, 0, 0.12);
   transform: translateX(0);
-  transition: transform 150ms ease;
+  transition: transform 160ms ease;
 }
 
 .ios-switch[data-checked="true"] .ios-switch-knob {
   transform: translateX(18px);
 }
 
-/* Authentic iOS Segmented Control: 9px outer trough (p=2px), 7px active thumb */
+/* Authentic iOS Segmented Control: 9px outer trough (p=2px), 7px elevated glass thumb */
 .ios-segmented {
   display: inline-flex;
   align-items: center;
@@ -304,7 +621,7 @@
 .ios-segmented-item {
   border: none;
   border-radius: var(--radius-segment-inner);
-  padding: 4px 12px;
+  padding: 4px 11px;
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.35;
@@ -346,7 +663,7 @@
   background: var(--row-hover-bg);
 }
 
-/* Subtle Apple-style scrollbars */
+/* macOS overlay-style thin 6px scrollbars */
 .apple-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;

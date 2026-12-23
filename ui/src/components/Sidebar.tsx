@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import type { NavPage } from "../types/domain";
-import { AgentIcon, DashboardIcon, LogsIcon, SettingsIcon } from "./Icons";
+import {
+  AgentIcon,
+  DashboardIcon,
+  LogsIcon,
+  PrismLogoIcon,
+  SettingsIcon,
+} from "./Icons";
 
 interface SidebarProps {
   activePage: NavPage;
@@ -13,10 +19,10 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: Array<{ id: NavPage; label: string; icon: ReactNode }> = [
-  { id: "dashboard", label: "仪表盘", icon: <DashboardIcon size={16} /> },
-  { id: "logs", label: "实时日志", icon: <LogsIcon size={16} /> },
-  { id: "agent", label: "Agent 服务", icon: <AgentIcon size={16} /> },
-  { id: "settings", label: "设置", icon: <SettingsIcon size={16} /> },
+  { id: "dashboard", label: "仪表盘", icon: <DashboardIcon size={15.5} /> },
+  { id: "logs", label: "实时日志", icon: <LogsIcon size={15.5} /> },
+  { id: "agent", label: "Agent 服务", icon: <AgentIcon size={15.5} /> },
+  { id: "settings", label: "设置", icon: <SettingsIcon size={15.5} /> },
 ];
 
 export function Sidebar({
@@ -29,31 +35,29 @@ export function Sidebar({
   appVersion,
 }: SidebarProps) {
   return (
-    <aside
-      className="flex shrink-0 flex-col justify-between px-3 py-4"
-      style={{
-        width: "var(--sidebar-width)",
-        background: "var(--sidebar-bg)",
-        borderRight: "1px solid var(--hairline)",
-      }}
-    >
+    <aside className="liquid-sidebar flex h-full shrink-0 flex-col justify-between select-none">
       <div>
-        <div className="mb-4 px-2.5">
+        {/* Top 38px brand bar & window drag region */}
+        <div
+          data-tauri-drag-region
+          className="flex items-center px-4"
+          style={{ height: "var(--titlebar-height)" }}
+        >
           <div
-            className="truncate text-[14px] font-semibold tracking-[-0.015em]"
-            style={{ color: "var(--text-primary)" }}
+            data-tauri-drag-region
+            className="pointer-events-none flex items-center gap-2"
           >
-            棱镜串口
-          </div>
-          <div
-            className="mt-0.5 truncate text-[11.5px]"
-            style={{ color: "var(--text-tertiary)" }}
-          >
-            本地串口共享网关
+            <PrismLogoIcon size={16} style={{ color: "var(--accent)" }} />
+            <span
+              className="text-[13.5px] font-semibold tracking-[-0.015em]"
+              style={{ color: "var(--text-primary)" }}
+            >
+              ComPrism
+            </span>
           </div>
         </div>
 
-        <nav className="flex flex-col gap-0.5" aria-label="主导航">
+        <nav className="mt-2.5 flex flex-col gap-1 px-2.5" aria-label="主导航">
           {NAV_ITEMS.map((item) => {
             const active = activePage === item.id;
             return (
@@ -72,17 +76,10 @@ export function Sidebar({
                 >
                   {item.icon}
                 </span>
-                <span
-                  className="truncate"
-                  style={{
-                    color: active ? "var(--accent)" : undefined,
-                  }}
-                >
-                  {item.label}
-                </span>
+                <span className="truncate">{item.label}</span>
                 {item.id === "dashboard" && totalBoardsCount > 0 && (
                   <span
-                    className="ml-auto text-[12px] tabular-nums"
+                    className="ml-auto text-[11.5px] font-medium tabular-nums"
                     style={{
                       color: active ? "var(--accent)" : "var(--text-tertiary)",
                     }}
@@ -96,41 +93,34 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Quiet bottom status separated by a hairline — no nested card or pills */}
+      {/* Quiet bottom status separated by a razor-thin hairline */}
       <div
-        className="px-2 pt-3"
+        className="mx-3 mb-3 flex items-center justify-between gap-2 pt-3"
         style={{ borderTop: "1px solid var(--hairline)" }}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <span
-              className="status-dot"
-              style={{
-                background: apiRunning
-                  ? "var(--status-green)"
-                  : "var(--status-gray)",
-              }}
-            />
-            <span
-              className="truncate text-[12px] font-medium tabular-nums"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              {apiRunning ? `API :${apiPort}` : "API 未就绪"}
-            </span>
-          </div>
+        <div className="flex min-w-0 items-center gap-1.5">
           <span
-            className="shrink-0 text-[11.5px] tabular-nums"
-            style={{ color: "var(--text-tertiary)" }}
+            className="status-dot"
+            style={{
+              background: apiRunning
+                ? "var(--status-green)"
+                : "var(--status-gray)",
+            }}
+          />
+          <span
+            className="truncate text-[11.5px] font-medium tabular-nums"
+            style={{ color: "var(--text-secondary)" }}
+            title={apiRunning ? `127.0.0.1:${apiPort}` : "服务未启动"}
           >
-            v{appVersion}
+            {apiRunning ? `127.0.0.1:${apiPort}` : "未启动"}
           </span>
         </div>
-        <div
-          className="mt-1 text-[11.5px] leading-snug"
+        <span
+          className="shrink-0 text-[11px] tabular-nums"
           style={{ color: "var(--text-tertiary)" }}
         >
-          关闭窗口自动缩入托盘
-        </div>
+          v{appVersion}
+        </span>
       </div>
     </aside>
   );

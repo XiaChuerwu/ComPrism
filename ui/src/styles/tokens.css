@@ -1,131 +1,197 @@
-/* ComPrism — Apple HIG Material Design Tokens (Light & True Dark) */
+/* ComPrism — FlClash + Apple iOS 26 / macOS Liquid Glass Design Tokens */
 
 :root {
-  /* Deliberate native desktop system sans stack (Windows + macOS HIG parity) */
+  /* Native desktop system sans stack (Windows + macOS HIG parity) */
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
     "Segoe UI", "Microsoft YaHei UI", sans-serif;
-  /* Dedicated code & serial-log typeface — used strictly in <pre>/<code> and log rows */
+  /* Code & serial-log typeface — strictly for <pre>/<code> and log rows */
   --font-code: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, monospace;
 
   /* Concentric corner geometry: inner = outer - padding */
   --radius-card: 14px;
   --radius-modal: 16px;
+  --radius-popover: 10px;
+  --radius-popover-item: 6px;
   --radius-log: 12px;
   --radius-segment-outer: 9px;
   --radius-segment-inner: 7px;
   --radius-control: 8px;
   --radius-chip: 6px;
 
-  --sidebar-width: 204px;
+  --sidebar-width: 190px;
   --titlebar-height: 38px;
 
-  /* Light Mode — Apple System Gray 6 neutral canvas over Windows 11 Mica */
+  /* Light Mode — True translucent glass tint so live Windows Acrylic shines through */
   color-scheme: light;
-  --app-backdrop: rgba(245, 245, 247, 0.86);
-  --sidebar-bg: rgba(242, 242, 247, 0.72);
-  --titlebar-bg: rgba(242, 242, 247, 0.66);
+  --canvas-bg: rgba(255, 255, 255, 0.14);
+  --sidebar-bg: rgba(255, 255, 255, 0.34);
+  --sidebar-specular-right: rgba(255, 255, 255, 0.55);
+  --sidebar-border-right: rgba(0, 0, 0, 0.06);
 
-  --hairline: rgba(0, 0, 0, 0.07);
-  --hairline-strong: rgba(0, 0, 0, 0.13);
+  --hairline: rgba(15, 23, 42, 0.075);
+  --hairline-strong: rgba(15, 23, 42, 0.13);
 
-  --card-bg: rgba(255, 255, 255, 0.84);
-  --card-bg-hover: rgba(255, 255, 255, 0.94);
-  --card-elevated-bg: rgba(255, 255, 255, 0.94);
-  --card-specular: rgba(255, 255, 255, 0.9);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --modal-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.14),
-    0 1px 3px rgba(0, 0, 0, 0.08);
+  /* Liquid Glass Card Surface (.liquid-glass) */
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-bg-hover: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-border-hover: rgba(255, 255, 255, 0.84);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -0.5px 0 rgba(15, 23, 42, 0.05),
+    0 4px 16px rgba(15, 23, 42, 0.05),
+    0 1px 2px rgba(15, 23, 42, 0.04);
 
-  --control-bg: rgba(0, 0, 0, 0.045);
-  --control-bg-hover: rgba(0, 0, 0, 0.08);
-  --row-hover-bg: rgba(0, 0, 0, 0.03);
-  --sidebar-active-bg: rgba(0, 0, 0, 0.06);
-  --sidebar-hover-bg: rgba(0, 0, 0, 0.035);
+  /* Elevated Floating Liquid Glass Popover / Sheet (.liquid-popover) */
+  --popover-bg: rgba(255, 255, 255, 0.82);
+  --popover-border: rgba(255, 255, 255, 0.84);
+  --popover-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 14px 36px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.06);
 
-  --segment-bg: rgba(118, 118, 128, 0.12);
-  --segment-thumb: #ffffff;
+  /* Sidebar active floating Liquid Glass capsule */
+  --nav-active-bg: rgba(255, 255, 255, 0.74);
+  --nav-active-border: rgba(255, 255, 255, 0.86);
+  --nav-active-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 2px 8px rgba(15, 23, 42, 0.05),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  --nav-hover-bg: rgba(255, 255, 255, 0.36);
+
+  /* Translucent Glass Controls */
+  --control-bg: rgba(255, 255, 255, 0.48);
+  --control-bg-hover: rgba(255, 255, 255, 0.72);
+  --control-border: rgba(15, 23, 42, 0.09);
+  --control-border-hover: rgba(15, 23, 42, 0.15);
+  --control-specular: rgba(255, 255, 255, 0.8);
+  --row-hover-bg: rgba(15, 23, 42, 0.035);
+
+  /* Search & Token inset glass wells */
+  --search-bg: rgba(120, 120, 128, 0.12);
+  --search-bg-focus: rgba(255, 255, 255, 0.76);
+  --token-bg: rgba(255, 255, 255, 0.78);
+  --token-border: rgba(15, 23, 42, 0.09);
+
+  /* Segmented Control */
+  --segment-bg: rgba(120, 120, 128, 0.14);
+  --segment-thumb: rgba(255, 255, 255, 0.88);
   --segment-thumb-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.12),
-    0 1px 1px rgba(0, 0, 0, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 3px rgba(15, 23, 42, 0.1),
+    0 0.5px 1px rgba(15, 23, 42, 0.05);
 
-  --input-bg: rgba(255, 255, 255, 0.92);
-  --input-border: rgba(0, 0, 0, 0.12);
+  /* Input / Stepper / Select well */
+  --input-bg: rgba(255, 255, 255, 0.62);
+  --input-bg-focus: rgba(255, 255, 255, 0.84);
+  --input-border: rgba(15, 23, 42, 0.11);
   --input-focus: rgba(0, 122, 255, 0.24);
-  --code-bg: rgba(0, 0, 0, 0.03);
-  --modal-scrim: rgba(0, 0, 0, 0.24);
+  --code-bg: rgba(15, 23, 42, 0.035);
+  --modal-scrim: rgba(15, 23, 42, 0.22);
 
   /* Apple Neutral Ink Scale */
   --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-tertiary: #86868b;
+  --text-secondary: #58585e;
+  --text-tertiary: #7a7a80;
 
   /* Single Brand / Interactive Accent — Apple System Blue */
   --accent: #007aff;
   --accent-hover: #0066d6;
-  --accent-soft: rgba(0, 122, 255, 0.1);
+  --accent-soft: rgba(0, 122, 255, 0.12);
 
   /* Restrained Apple HIG Semantic States */
   --status-green: #34c759;
-  --status-green-text: #248a3d;
+  --status-green-text: #207d37;
   --status-orange: #ff9500;
-  --status-orange-text: #c96a00;
+  --status-orange-text: #b85d00;
   --status-red: #ff3b30;
   --status-red-text: #d70015;
   --status-gray: #aeaeb2;
 
-  /* Real iOS Switch */
-  --switch-track-off: #d1d1d6;
+  /* Authentic iOS Switch */
+  --switch-track-off: rgba(120, 120, 128, 0.24);
   --switch-track-on: #34c759;
   --switch-knob: #ffffff;
 
-  --scrollbar-thumb: rgba(0, 0, 0, 0.16);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.28);
+  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
 }
 
 :root[data-theme="dark"] {
-  /* Dark Mode — Apple True Dark (#1C1C1E) neutral canvas over Windows 11 Mica */
+  /* Dark Mode — Low-opacity smoky glass tint over live Windows Dark Acrylic */
   color-scheme: dark;
-  --app-backdrop: rgba(28, 28, 30, 0.88);
-  --sidebar-bg: rgba(36, 36, 38, 0.74);
-  --titlebar-bg: rgba(36, 36, 38, 0.68);
+  --canvas-bg: rgba(16, 16, 20, 0.22);
+  --sidebar-bg: rgba(28, 28, 32, 0.42);
+  --sidebar-specular-right: transparent;
+  --sidebar-border-right: rgba(255, 255, 255, 0.09);
 
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --hairline: rgba(255, 255, 255, 0.085);
+  --hairline-strong: rgba(255, 255, 255, 0.15);
 
-  --card-bg: rgba(44, 44, 46, 0.82);
-  --card-bg-hover: rgba(54, 54, 56, 0.88);
-  --card-elevated-bg: rgba(44, 44, 46, 0.94);
-  --card-specular: rgba(255, 255, 255, 0.1);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --modal-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.48),
-    0 1px 3px rgba(0, 0, 0, 0.32);
+  /* Liquid Glass Card Surface (.liquid-glass) */
+  --glass-bg: rgba(42, 42, 48, 0.48);
+  --glass-bg-hover: rgba(52, 52, 60, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border-hover: rgba(255, 255, 255, 0.22);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.32),
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.24);
 
+  /* Elevated Floating Liquid Glass Popover / Sheet (.liquid-popover) */
+  --popover-bg: rgba(38, 38, 44, 0.84);
+  --popover-border: rgba(255, 255, 255, 0.18);
+  --popover-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 16px 40px rgba(0, 0, 0, 0.46),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+
+  /* Sidebar active floating Liquid Glass capsule */
+  --nav-active-bg: rgba(255, 255, 255, 0.14);
+  --nav-active-border: rgba(255, 255, 255, 0.16);
+  --nav-active-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.22);
+  --nav-hover-bg: rgba(255, 255, 255, 0.07);
+
+  /* Translucent Glass Controls */
   --control-bg: rgba(255, 255, 255, 0.08);
-  --control-bg-hover: rgba(255, 255, 255, 0.13);
-  --row-hover-bg: rgba(255, 255, 255, 0.04);
-  --sidebar-active-bg: rgba(255, 255, 255, 0.09);
-  --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+  --control-bg-hover: rgba(255, 255, 255, 0.14);
+  --control-border: rgba(255, 255, 255, 0.12);
+  --control-border-hover: rgba(255, 255, 255, 0.2);
+  --control-specular: rgba(255, 255, 255, 0.16);
+  --row-hover-bg: rgba(255, 255, 255, 0.045);
 
-  --segment-bg: rgba(118, 118, 128, 0.24);
-  --segment-thumb: #636366;
-  --segment-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.34);
+  /* Search & Token inset glass wells */
+  --search-bg: rgba(255, 255, 255, 0.1);
+  --search-bg-focus: rgba(255, 255, 255, 0.14);
+  --token-bg: rgba(255, 255, 255, 0.12);
+  --token-border: rgba(255, 255, 255, 0.14);
 
-  --input-bg: rgba(28, 28, 30, 0.82);
-  --input-border: rgba(255, 255, 255, 0.12);
-  --input-focus: rgba(10, 132, 255, 0.32);
+  /* Segmented Control */
+  --segment-bg: rgba(120, 120, 128, 0.24);
+  --segment-thumb: rgba(255, 255, 255, 0.18);
+  --segment-thumb-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 1px 3px rgba(0, 0, 0, 0.34);
+
+  /* Input / Stepper / Select well */
+  --input-bg: rgba(24, 24, 28, 0.56);
+  --input-bg-focus: rgba(28, 28, 34, 0.76);
+  --input-border: rgba(255, 255, 255, 0.14);
+  --input-focus: rgba(10, 132, 255, 0.34);
   --code-bg: rgba(0, 0, 0, 0.26);
-  --modal-scrim: rgba(0, 0, 0, 0.48);
+  --modal-scrim: rgba(0, 0, 0, 0.46);
 
   --text-primary: #f5f5f7;
-  --text-secondary: #98989d;
-  --text-tertiary: #636366;
+  --text-secondary: #a1a1a8;
+  --text-tertiary: #75757d;
 
   --accent: #0a84ff;
   --accent-hover: #409cff;
-  --accent-soft: rgba(10, 132, 255, 0.16);
+  --accent-soft: rgba(10, 132, 255, 0.2);
 
   --status-green: #30d158;
   --status-green-text: #30d158;
@@ -133,12 +199,12 @@
   --status-orange-text: #ff9f0a;
   --status-red: #ff453a;
   --status-red-text: #ff453a;
-  --status-gray: #636366;
+  --status-gray: #6e6e73;
 
-  --switch-track-off: #39393d;
+  --switch-track-off: rgba(120, 120, 128, 0.38);
   --switch-track-on: #30d158;
   --switch-knob: #ffffff;
 
   --scrollbar-thumb: rgba(255, 255, 255, 0.18);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
 }

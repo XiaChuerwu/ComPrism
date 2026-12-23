@@ -57,49 +57,33 @@ export function DashboardPage({
     () => findUnconfiguredPorts(detectedPorts, boards),
     [detectedPorts, boards],
   );
-  const enabledCount = useMemo(
-    () => boards.filter((b) => b.enabled).length,
-    [boards],
-  );
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Page Header */}
-      <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1
-            className="text-[22px] font-semibold leading-tight tracking-[-0.02em]"
-            style={{ color: "var(--text-primary)" }}
-          >
-            设备串口
-          </h1>
-          <p
-            className="mt-1 text-[13px]"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            一次配置长期复用，多路终端与 AI Agent 并行共享
-          </p>
-        </div>
+      {/* Crisp Page Header — ZERO filler subtitle */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+        <h1
+          className="text-[20px] font-semibold leading-tight tracking-[-0.02em]"
+          style={{ color: "var(--text-primary)" }}
+        >
+          设备串口
+        </h1>
 
         <div className="flex items-center gap-2">
-          {enabledCount > 0 && (
+          {boards.length > 0 && (
             <button
               type="button"
               onClick={() => onToggleGlobalPause(!globalManualPaused)}
-              className="apple-btn-secondary px-3 py-1.5 text-[13px]"
+              className="apple-btn-secondary h-[30px] px-2.5 text-[12.5px]"
               style={{
                 color: globalManualPaused
                   ? "var(--status-orange-text)"
                   : "var(--text-secondary)",
               }}
-              title={
-                globalManualPaused
-                  ? "恢复全部板卡的 AI 写入"
-                  : "临时暂停全部板卡的 AI 写入"
-              }
+              title={globalManualPaused ? "恢复全部 AI 写入" : "暂停全部 AI 写入"}
             >
-              {globalManualPaused ? <PlayIcon size={13} /> : <PauseIcon size={13} />}
-              <span>{globalManualPaused ? "全局恢复 AI" : "全局暂停 AI"}</span>
+              {globalManualPaused ? <PlayIcon size={12.5} /> : <PauseIcon size={12.5} />}
+              <span>{globalManualPaused ? "恢复全部 AI" : "暂停全部 AI"}</span>
             </button>
           )}
 
@@ -107,29 +91,30 @@ export function DashboardPage({
             type="button"
             disabled={scanningPorts}
             onClick={onRefreshPorts}
-            className="apple-btn-secondary px-3 py-1.5 text-[13px]"
+            aria-label="刷新串口"
+            title="刷新串口"
+            className="apple-btn-secondary h-[30px] w-[30px] p-0"
           >
             <RefreshIcon
               size={14}
               className={scanningPorts ? "animate-spin" : ""}
             />
-            <span>{scanningPorts ? "扫描中" : "刷新"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onOpenAddModal()}
-            className="apple-btn-primary px-3.5 py-1.5 text-[13px]"
+            className="apple-btn-primary h-[30px] px-3 text-[12.5px]"
           >
             <PlusIcon size={14} />
-            <span>添加串口</span>
+            <span>添加</span>
           </button>
         </div>
       </div>
 
       {/* Main Scrollable Content */}
-      <div className="apple-scroll mt-6 flex-1 overflow-y-auto pr-1 pb-4">
-        <div className="flex flex-col gap-6">
+      <div className="apple-scroll mt-5 flex-1 overflow-y-auto pr-1 pb-3">
+        <div className="flex flex-col gap-5">
           {boards.length > 0 ? (
             <section aria-label="已配置开发板">
               <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
@@ -148,49 +133,52 @@ export function DashboardPage({
               </div>
             </section>
           ) : (
-            <GlassCard padding="lg" className="flex flex-wrap items-center justify-between gap-4">
+            <GlassCard
+              padding="lg"
+              className="flex flex-wrap items-center justify-between gap-3"
+            >
               <div>
-                <h2
-                  className="text-[15px] font-semibold"
+                <div
+                  className="text-[14.5px] font-semibold"
                   style={{ color: "var(--text-primary)" }}
                 >
-                  尚未配置开发板串口
-                </h2>
+                  暂无设备串口
+                </div>
                 <p
-                  className="mt-1 text-[13px]"
+                  className="mt-0.5 text-[12.5px]"
                   style={{ color: "var(--text-secondary)" }}
                 >
                   {detectedPorts.length > 0
-                    ? "已在下方识别到接入的物理串口，可直接配置或一键开启共享。"
-                    : "插入 USB 转串口设备后点击「刷新」，或手动添加串口配置。"}
+                    ? "已在下方识别物理串口，可一键快速开启"
+                    : "接入 USB 串口设备后刷新，或手动添加"}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenAddModal()}
-                className="apple-btn-primary px-3.5 py-2 text-[13px]"
+                className="apple-btn-primary h-[32px] px-3.5 text-[12.5px]"
               >
                 <PlusIcon size={14} />
-                <span>手动添加串口</span>
+                <span>添加串口</span>
               </button>
             </GlassCard>
           )}
 
-          {/* Unconfigured detected ports — clean iOS Inset Grouped List */}
+          {/* Unconfigured detected ports — compact iOS Inset Grouped List */}
           {unconfiguredPorts.length > 0 && (
             <section aria-label="发现的新串口">
               <div className="mb-2 flex items-baseline justify-between px-1">
-                <h2
-                  className="text-[13px] font-medium"
+                <span
+                  className="text-[12.5px] font-medium"
                   style={{ color: "var(--text-secondary)" }}
                 >
                   发现的新串口
-                </h2>
+                </span>
                 <span
-                  className="text-[12px] tabular-nums"
+                  className="text-[11.5px] tabular-nums"
                   style={{ color: "var(--text-tertiary)" }}
                 >
-                  {unconfiguredPorts.length} 个未配置
+                  {unconfiguredPorts.length}
                 </span>
               </div>
 
@@ -203,23 +191,23 @@ export function DashboardPage({
                         style={{ borderTop: "1px solid var(--hairline)" }}
                       />
                     )}
-                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <UsbPortIcon
-                          size={16}
+                          size={15}
                           className="shrink-0"
                           style={{ color: "var(--text-secondary)" }}
                         />
                         <div className="min-w-0 flex-1">
                           <div
-                            className="text-[13.5px] font-medium tabular-nums"
+                            className="text-[13px] font-medium tabular-nums"
                             style={{ color: "var(--text-primary)" }}
                           >
                             {port.portName}
                           </div>
                           {(port.description || port.friendlyName) && (
                             <div
-                              className="mt-0.5 truncate text-[12px]"
+                              className="truncate text-[11.5px]"
                               style={{ color: "var(--text-secondary)" }}
                               title={port.friendlyName}
                             >
@@ -229,18 +217,18 @@ export function DashboardPage({
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => onQuickAddPort(port)}
-                          className="apple-btn-primary px-3 py-1.5 text-[12px]"
+                          className="apple-btn-primary h-[28px] px-2.5 text-[12px]"
                         >
-                          一键开启
+                          快速开启
                         </button>
                         <button
                           type="button"
                           onClick={() => onOpenAddModal(port)}
-                          className="apple-btn-secondary px-3 py-1.5 text-[12px]"
+                          className="apple-btn-secondary h-[28px] px-2.5 text-[12px]"
                         >
                           配置
                         </button>
@@ -254,12 +242,9 @@ export function DashboardPage({
         </div>
       </div>
 
-      {/* Understated bottom Agent service bar */}
-      <footer
-        className="mt-2 flex shrink-0 flex-wrap items-center justify-between gap-3 pt-3.5"
-        style={{ borderTop: "1px solid var(--hairline)" }}
-      >
-        <div className="flex min-w-0 items-center gap-2 text-[12.5px]">
+      {/* Slim translucent Liquid Glass Agent footer strip */}
+      <footer className="liquid-glass mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-[11px] px-3.5 py-2">
+        <div className="flex min-w-0 items-center gap-2 text-[12px]">
           <span
             className="status-dot"
             style={{
@@ -272,7 +257,7 @@ export function DashboardPage({
             className="font-medium"
             style={{ color: "var(--text-primary)" }}
           >
-            {apiService.running ? "Agent 服务" : "Agent 服务未启动"}
+            Agent 服务
           </span>
           <span style={{ color: "var(--text-tertiary)" }}>·</span>
           <span
@@ -287,13 +272,14 @@ export function DashboardPage({
           <CopyPill
             text={apiService.mcpUrl}
             label="复制 MCP"
-            copiedLabel="已复制 MCP"
+            copiedLabel="已复制"
+            size="xs"
             onError={onCopyError}
           />
           <button
             type="button"
             onClick={onNavigateAgent}
-            className="px-2 py-1 text-[12.5px] font-medium cursor-pointer transition-opacity duration-150 hover:opacity-75"
+            className="px-1.5 py-0.5 text-[12px] font-medium cursor-pointer transition-opacity duration-150 hover:opacity-75"
             style={{ color: "var(--accent)" }}
           >
             接入指南
