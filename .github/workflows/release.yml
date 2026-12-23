@@ -1,0 +1,168 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (optional, e.g. v0.1.0; defaults to v<Cargo.toml version>)"
+        required: false
+        type: string
+      prerelease:
+        description: "Mark GitHub Release as a prerelease"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release-portable:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install UI dependencies
+        run: npm --prefix ui ci
+
+      - name: Run full verification gate
+        run: pwsh -NoProfile -File scripts/check.ps1
+
+      - name: Build and package portable release
+        run: pwsh -NoProfile -File scripts/package-release.ps1
+
+      - name: Verify portable release artifacts
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+
+          $zipFiles = @(Get-ChildItem -Path 'target/release-dist' -Filter 'ComPrism-v*-win-x64-portable.zip' -File -ErrorAction SilentlyContinue)
+          if ($zipFiles.Count -ne 1) {
+            throw "Expected exactly 1 portable zip in target/release-dist, found $($zipFiles.Count)."
+          }
+
+          $shaPath = 'target/release-dist/SHA256SUMS.txt'
+          if (-not (Test-Path -LiteralPath $shaPath)) {
+            throw "Missing $shaPath."
+          }
+
+          $zip = $zipFiles[0]
+          $sha = Get-Item -LiteralPath $shaPath
+          Write-Host ("Portable ZIP : {0} ({1:N2} MB / {2} bytes)" -f $zip.FullName, ($zip.Length / 1MB), $zip.Length)
+          Write-Host ("Checksums    : {0} ({1} bytes)" -f $sha.FullName, $sha.Length)
+          Write-Host "--- SHA256SUMS.txt ---"
+          Get-Content -Raw -LiteralPath $shaPath
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ComPrism-win-x64-portable
+          path: |
+            target/release-dist/ComPrism-v*-win-x64-portable.zip
+            target/release-dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+
+          function Get-WorkspaceVersion {
+            param([string]$CargoTomlPath)
+            $inWorkspacePackage = $false
+            foreach ($line in Get-Content -LiteralPath $CargoTomlPath -Encoding UTF8) {
+              $trimmed = $line.Trim()
+              if ($trimmed -match '^\[(.+)\]$') {
+                $inWorkspacePackage = ($Matches[1].Trim() -eq 'workspace.package')
+                continue
+              }
+              if ($inWorkspacePackage -and $trimmed -match '^version\s*=\s*"([^"]+)"') {
+                return $Matches[1].Trim()
+              }
+            }
+            throw "Could not find [workspace.package] version in $CargoTomlPath."
+          }
+
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $tag = $env:GITHUB_REF_NAME
+          } elseif (-not [string]::IsNullOrWhiteSpace($env:INPUT_TAG)) {
+            $tag = $env:INPUT_TAG.Trim()
+          } else {
+            $version = Get-WorkspaceVersion -CargoTomlPath 'Cargo.toml'
+            $tag = "v$version"
+          }
+
+          if ([string]::IsNullOrWhiteSpace($tag) -or $tag -notmatch '^[0-9A-Za-z][0-9A-Za-z._-]*$') {
+            throw "Invalid release tag: '$tag'"
+          }
+
+          $zipFile = @(Get-ChildItem -Path 'target/release-dist' -Filter 'ComPrism-v*-win-x64-portable.zip' -File)[0]
+          $shaFile = Get-Item -LiteralPath 'target/release-dist/SHA256SUMS.txt'
+          Write-Host "Publishing GitHub Release for tag: $tag"
+
+          $prevEap = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          gh release view $tag --json tagName *> $null
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = $prevEap
+
+          if ($releaseExists) {
+            Write-Host "Release $tag already exists; uploading assets with --clobber..."
+            gh release upload $tag $zipFile.FullName $shaFile.FullName --clobber
+            if ($LASTEXITCODE -ne 0) {
+              throw "gh release upload failed with exit code $LASTEXITCODE."
+            }
+          } else {
+            $createArgs = @(
+              'release', 'create', $tag,
+              $zipFile.FullName,
+              $shaFile.FullName,
+              '--title', "ComPrism $tag",
+              '--generate-notes'
+            )
+
+            if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+              $remoteTag = @(git ls-remote --tags origin "refs/tags/$tag")
+              if ($LASTEXITCODE -ne 0) {
+                throw "git ls-remote failed with exit code $LASTEXITCODE."
+              }
+              if ($remoteTag.Count -eq 0) {
+                $createArgs += @('--target', $env:GITHUB_SHA)
+              }
+            }
+
+            if ($env:INPUT_PRERELEASE -eq 'true') {
+              $createArgs += '--prerelease'
+            }
+
+            gh @createArgs
+            if ($LASTEXITCODE -ne 0) {
+              throw "gh release create failed with exit code $LASTEXITCODE."
+            }
+          }
