@@ -501,8 +501,10 @@ mod win32 {
 
     fn bytes_to_u16_le(bytes: &[u8]) -> Vec<u16> {
         bytes
-            .chunks_exact(2)
-            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&pair| u16::from_le_bytes(pair))
             .collect()
     }
 
