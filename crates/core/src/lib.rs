@@ -6,5 +6,7 @@
 
 pub mod config;
 pub mod error;
+pub mod serial;
+pub mod tcp_gateway;
 
 pub use error::CoreError;

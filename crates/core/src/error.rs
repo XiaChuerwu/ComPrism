@@ -37,6 +37,57 @@ pub enum CoreError {
     /// Invalid input or parameter supplied by caller.
     #[error("invalid argument: {0}")]
     InvalidArgument(String),
+
+    /// Failed to enumerate host serial ports via OS device APIs.
+    #[error("failed to enumerate serial ports: {message}")]
+    SerialEnumerate {
+        message: String,
+        #[source]
+        source: Option<std::io::Error>,
+    },
+
+    /// Failed to open or configure a physical serial port.
+    #[error("failed to open serial port '{port_name}': {message}")]
+    SerialOpen {
+        port_name: String,
+        message: String,
+        #[source]
+        source: Option<std::io::Error>,
+    },
+
+    /// Runtime I/O failure on an active serial port.
+    #[error("serial I/O error on '{port_name}': {message}")]
+    SerialIo {
+        port_name: String,
+        message: String,
+        #[source]
+        source: Option<std::io::Error>,
+    },
+
+    /// Failed to initialize OS hotplug notification listener.
+    #[error("failed to initialize hotplug watcher: {message}")]
+    HotplugInit {
+        message: String,
+        #[source]
+        source: Option<std::io::Error>,
+    },
+
+    /// Failed to bind a local loopback TCP gateway listener.
+    #[error("failed to bind TCP gateway on 127.0.0.1:{port}: {message}")]
+    TcpBind {
+        port: u16,
+        message: String,
+        #[source]
+        source: Option<std::io::Error>,
+    },
+
+    /// Runtime I/O failure in the TCP gateway.
+    #[error("TCP gateway I/O error: {message}")]
+    TcpIo {
+        message: String,
+        #[source]
+        source: Option<std::io::Error>,
+    },
 }
 
 fn format_optional_path(path: &Option<PathBuf>) -> String {
