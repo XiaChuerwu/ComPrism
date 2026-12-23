@@ -34,6 +34,8 @@ windows-sys = { version = "0.59", features = [
 ] }
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-build = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+window-vibrancy = "0.7"
 tempfile = "3"
 
 [profile.release]

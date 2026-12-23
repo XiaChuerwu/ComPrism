@@ -16,18 +16,8 @@
     "frontendDist": "../../ui/dist"
   },
   "app": {
-    "windows": [
-      {
-        "label": "main",
-        "title": "ComPrism",
-        "width": 1080,
-        "height": 700,
-        "minWidth": 880,
-        "minHeight": 560,
-        "transparent": true,
-        "decorations": false
-      }
-    ],
+    "withGlobalTauri": false,
+    "windows": [],
     "security": {
       "csp": null
     }

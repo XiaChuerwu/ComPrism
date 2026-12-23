@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 @layer base {
   *,
@@ -11,27 +12,364 @@
   body,
   #root {
     height: 100%;
+    width: 100%;
     margin: 0;
     padding: 0;
+    overflow: hidden;
+    background: transparent;
   }
 
   body {
-    font-family:
-      "Segoe UI Variable",
-      "Segoe UI",
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      sans-serif;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: transparent;
-    color: #0f172a;
+    user-select: none;
   }
 
-  @media (prefers-color-scheme: dark) {
-    body {
-      color: #f8fafc;
-    }
+  code,
+  pre {
+    font-family: var(--font-code);
   }
+}
+
+/* Root frameless app canvas: flat neutral tint so Windows 11 Mica shines cleanly underneath */
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background-color: var(--app-backdrop);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+/* Elevated Apple Grouped Card */
+.apple-card {
+  background: var(--card-bg);
+  /* Apple macOS material surface over Windows 11 Mica */
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 0 var(--card-specular),
+    var(--card-shadow);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.apple-card-interactive:hover {
+  background: var(--card-bg-hover);
+  border-color: var(--hairline-strong);
+}
+
+/* Elevated Apple Modal / Dialog / Toast surface */
+.apple-modal {
+  background: var(--card-elevated-bg);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-modal);
+  box-shadow:
+    inset 0 1px 0 var(--card-specular),
+    var(--modal-shadow);
+}
+
+/* Sidebar navigation row (macOS source-list style) */
+.sidebar-nav-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.sidebar-nav-item:hover {
+  background: var(--sidebar-hover-bg);
+  color: var(--text-primary);
+}
+
+.sidebar-nav-item[data-active="true"] {
+  background: var(--sidebar-active-bg);
+  color: var(--text-primary);
+}
+
+/* Primary button — solid Apple System Blue */
+.apple-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.apple-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.apple-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Secondary calm neutral button */
+.apple-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--control-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.apple-btn-secondary:hover:not(:disabled) {
+  background: var(--control-bg-hover);
+  border-color: var(--hairline-strong);
+}
+
+.apple-btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Destructive action button */
+.apple-btn-destructive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--status-red);
+  color: #ffffff;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.apple-btn-destructive:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+/* Compact quiet icon button */
+.apple-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-chip);
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.apple-icon-btn:hover:not(:disabled) {
+  background: var(--control-bg);
+  color: var(--text-primary);
+}
+
+.apple-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.apple-icon-btn-danger:hover:not(:disabled) {
+  background: var(--control-bg);
+  color: var(--status-red);
+}
+
+/* Windows TitleBar standard 3 control buttons */
+.win-ctrl-btn {
+  display: flex;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.win-ctrl-btn:hover {
+  background: var(--control-bg-hover);
+  color: var(--text-primary);
+}
+
+.win-ctrl-btn-close:hover {
+  background: #e81123;
+  color: #ffffff;
+}
+
+/* Form Input & Select */
+.apple-input {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  border-radius: var(--radius-control);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.apple-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+/* Authentic iOS Toggle Switch: 42x24 track, 20px white knob, crisp 150ms slide */
+.ios-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 2px;
+  border: none;
+  border-radius: 12px;
+  background: var(--switch-track-off);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease;
+}
+
+.ios-switch[data-checked="true"] {
+  background: var(--switch-track-on);
+}
+
+.ios-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ios-switch-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--switch-knob);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transform: translateX(0);
+  transition: transform 150ms ease;
+}
+
+.ios-switch[data-checked="true"] .ios-switch-knob {
+  transform: translateX(18px);
+}
+
+/* Authentic iOS Segmented Control: 9px outer trough (p=2px), 7px active thumb */
+.ios-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-segment-outer);
+  background: var(--segment-bg);
+}
+
+.ios-segmented-item {
+  border: none;
+  border-radius: var(--radius-segment-inner);
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ios-segmented-item:hover:not([data-active="true"]) {
+  color: var(--text-primary);
+}
+
+.ios-segmented-item[data-active="true"] {
+  background: var(--segment-thumb);
+  color: var(--text-primary);
+  box-shadow: var(--segment-thumb-shadow);
+}
+
+/* Flat 7px solid Apple HIG status indicator (zero glow, zero halo, zero pulse) */
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 3.5px;
+  flex-shrink: 0;
+}
+
+/* Log viewport & code snippet font surface */
+.code-surface {
+  font-family: var(--font-code);
+}
+
+.log-row:hover {
+  background: var(--row-hover-bg);
+}
+
+/* Subtle Apple-style scrollbars */
+.apple-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.apple-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.apple-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.apple-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+.apple-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.selectable {
+  user-select: text;
 }

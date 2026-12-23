@@ -9,9 +9,31 @@ authors.workspace = true
 name = "comprism"
 path = "src/main.rs"
 
+[features]
+# Production builds embed `ui/dist` via Tauri's custom protocol.
+# `tauri build` enables this automatically, or pass `--features custom-protocol`
+# to `cargo build --release -p comprism-desktop`.
+custom-protocol = ["tauri/custom-protocol"]
+
 [build-dependencies]
 tauri-build = { workspace = true }
 
 [dependencies]
 comprism-core = { path = "../core" }
+parking_lot = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 tauri = { workspace = true }
+tauri-plugin-single-instance = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+window-vibrancy = { workspace = true }
+windows-sys = { workspace = true, features = [
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_ProcessStatus",
+] }
