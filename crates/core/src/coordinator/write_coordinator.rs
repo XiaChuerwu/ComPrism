@@ -143,6 +143,8 @@ struct ActiveAgent {
     idle_window: Option<Duration>,
     idle_deadline: Option<Instant>,
     predicate: Option<CompletionPredicate>,
+    prompt_predicate: Option<CompletionPredicate>,
+    prompt_settle_window: Option<Duration>,
     /// Sliding-tail raw byte buffer capped at [`MAX_AGENT_OUTPUT_BYTES`].
     /// Keeps the most recent bytes so trailing markers always match even on >256 KB output
     /// and multi-byte UTF-8 sequences split across USB packets decode cleanly.
@@ -747,17 +749,28 @@ impl WriteCoordinatorActor {
         // 1. Feed active agent sliding-tail raw-byte capture (capped at MAX_AGENT_OUTPUT_BYTES).
         let mut completed_output: Option<String> = None;
         if let Some(active) = self.active_agent.as_mut() {
+            if lagged {
+                active.output_truncated = true;
+            }
             if !bytes.is_empty() {
                 active.append_rx(&bytes);
                 if let Some(idle_window) = active.idle_window {
                     active.idle_deadline = Some(now + idle_window);
                 }
             }
-            if active.predicate.is_some() {
+            if active.predicate.is_some() || active.prompt_predicate.is_some() {
                 let decoded = active.decode_output();
                 if let Some(pred) = active.predicate.as_mut() {
                     if pred(&decoded) {
                         completed_output = Some(decoded);
+                    }
+                } else if let Some(prompt_pred) = active.prompt_predicate.as_mut() {
+                    if prompt_pred(&decoded) {
+                        if let Some(settle) = active.prompt_settle_window {
+                            active.idle_deadline = Some(now + settle);
+                        } else {
+                            completed_output = Some(decoded);
+                        }
                     }
                 }
             }
@@ -1007,6 +1020,8 @@ impl WriteCoordinatorActor {
                 AgentCompletion::Capture {
                     idle_window,
                     predicate,
+                    prompt_predicate,
+                    prompt_settle_window,
                 } => {
                     let started_at = Instant::now();
                     let started_wall_ms = unix_timestamp_ms();
@@ -1022,6 +1037,8 @@ impl WriteCoordinatorActor {
                         idle_window,
                         idle_deadline: None,
                         predicate,
+                        prompt_predicate,
+                        prompt_settle_window,
                         raw_output: VecDeque::new(),
                         output_truncated: false,
                         reply_tx: task.reply_tx,

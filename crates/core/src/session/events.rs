@@ -52,6 +52,7 @@ pub struct BoardRuntimeStatus {
     pub board_id: BoardId,
     pub alias: String,
     pub port_name: String,
+    pub friendly_name: Option<String>,
     pub tcp_port: u16,
     pub enabled: bool,
     pub link_state: PortLinkState,

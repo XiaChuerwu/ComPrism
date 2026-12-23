@@ -81,6 +81,15 @@ pub enum CoreError {
         source: Option<std::io::Error>,
     },
 
+    /// Failed to bind the local loopback HTTP/MCP API server listener.
+    #[error("failed to bind local API server on 127.0.0.1:{port}: {message}")]
+    ApiBind {
+        port: u16,
+        message: String,
+        #[source]
+        source: Option<std::io::Error>,
+    },
+
     /// Runtime I/O failure in the TCP gateway.
     #[error("TCP gateway I/O error: {message}")]
     TcpIo {

@@ -73,11 +73,16 @@ pub type CompletionPredicate = Box<dyn FnMut(&str) -> bool + Send + 'static>;
 pub enum AgentCompletion {
     /// Complete immediately once payload bytes are flushed to serial TX (e.g. `SendKey`).
     Immediate,
-    /// Collect RX output (capped at [`MAX_AGENT_OUTPUT_BYTES`]) until either
-    /// `predicate` returns `true` or RX remains quiet for `idle_window` (or hard `timeout`).
+    /// Collect RX output (capped at [`MAX_AGENT_OUTPUT_BYTES`]) until:
+    /// - `predicate` returns `true` (immediate completion),
+    /// - `prompt_predicate` returns `true` and RX stays quiet for `prompt_settle_window`,
+    /// - RX stays quiet for `idle_window`, or
+    /// - hard `timeout` elapses.
     Capture {
         idle_window: Option<Duration>,
         predicate: Option<CompletionPredicate>,
+        prompt_predicate: Option<CompletionPredicate>,
+        prompt_settle_window: Option<Duration>,
     },
 }
 
@@ -88,10 +93,14 @@ impl fmt::Debug for AgentCompletion {
             Self::Capture {
                 idle_window,
                 predicate,
+                prompt_predicate,
+                prompt_settle_window,
             } => f
                 .debug_struct("Capture")
                 .field("idle_window", idle_window)
                 .field("has_predicate", &predicate.is_some())
+                .field("has_prompt_predicate", &prompt_predicate.is_some())
+                .field("prompt_settle_window", prompt_settle_window)
                 .finish(),
         }
     }
@@ -128,6 +137,8 @@ impl AgentTaskRequest {
             completion: AgentCompletion::Capture {
                 idle_window: Some(idle_window),
                 predicate: None,
+                prompt_predicate: None,
+                prompt_settle_window: None,
             },
         }
     }
@@ -156,6 +167,40 @@ impl AgentTaskRequest {
             completion: AgentCompletion::Capture {
                 idle_window,
                 predicate: Some(Box::new(predicate)),
+                prompt_predicate: None,
+                prompt_settle_window: None,
+            },
+        }
+    }
+
+    /// Convenience constructor for `raw_line` commands that converge cleanly on
+    /// either a prompt line + brief `prompt_settle_window` (e.g. `80ms`), a
+    /// fallback silence `idle_window` (e.g. `600ms`), or hard `timeout`.
+    #[must_use]
+    pub fn command_with_prompt_or_idle<F>(
+        preview: impl Into<String>,
+        bytes: impl Into<Bytes>,
+        prompt_predicate: F,
+        prompt_settle_window: Duration,
+        idle_window: Duration,
+        timeout: Duration,
+        if_human_active: HumanActivePolicy,
+    ) -> Self
+    where
+        F: FnMut(&str) -> bool + Send + 'static,
+    {
+        Self {
+            payload: AgentWritePayload::Command {
+                preview: preview.into(),
+                bytes: bytes.into(),
+            },
+            timeout,
+            if_human_active,
+            completion: AgentCompletion::Capture {
+                idle_window: Some(idle_window),
+                predicate: None,
+                prompt_predicate: Some(Box::new(prompt_predicate)),
+                prompt_settle_window: Some(prompt_settle_window),
             },
         }
     }

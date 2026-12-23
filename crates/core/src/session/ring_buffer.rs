@@ -102,6 +102,13 @@ impl BoundedRingBuffer {
     /// Returns up to `limit` most recent entries in ascending `seq` order.
     #[must_use]
     pub fn read_tail(&self, limit: usize) -> LogReadResult {
+        self.read_tail_filtered(limit, false)
+    }
+
+    /// Returns up to `limit` most recent entries in ascending `seq` order,
+    /// optionally excluding raw serial `RxData` entries (`events_only = true`).
+    #[must_use]
+    pub fn read_tail_filtered(&self, limit: usize, events_only: bool) -> LogReadResult {
         let latest_seq = self.latest_seq();
         if limit == 0 || self.entries.is_empty() {
             return LogReadResult {
@@ -111,9 +118,26 @@ impl BoundedRingBuffer {
             };
         }
 
-        let count = limit.min(self.entries.len());
-        let skip = self.entries.len() - count;
-        let entries = self.entries.iter().skip(skip).cloned().collect();
+        if !events_only {
+            let count = limit.min(self.entries.len());
+            let skip = self.entries.len() - count;
+            let entries = self.entries.iter().skip(skip).cloned().collect();
+            return LogReadResult {
+                entries,
+                latest_seq,
+                truncated: false,
+            };
+        }
+
+        let mut entries: Vec<LogEntry> = self
+            .entries
+            .iter()
+            .rev()
+            .filter(|entry| entry.kind != LogKind::RxData)
+            .take(limit)
+            .cloned()
+            .collect();
+        entries.reverse();
         LogReadResult {
             entries,
             latest_seq,
@@ -128,6 +152,18 @@ impl BoundedRingBuffer {
     /// already evicted or cleared before the oldest retained entry.
     #[must_use]
     pub fn read_since(&self, since_seq: u64, limit: usize) -> LogReadResult {
+        self.read_since_filtered(since_seq, limit, false)
+    }
+
+    /// Returns up to `limit` entries strictly newer than `since_seq` in ascending
+    /// `seq` order, optionally excluding raw serial `RxData` entries (`events_only = true`).
+    #[must_use]
+    pub fn read_since_filtered(
+        &self,
+        since_seq: u64,
+        limit: usize,
+        events_only: bool,
+    ) -> LogReadResult {
         let latest_seq = self.latest_seq();
 
         let truncated = match self.entries.front() {
@@ -146,7 +182,9 @@ impl BoundedRingBuffer {
         let entries = self
             .entries
             .iter()
-            .filter(|entry| entry.seq > since_seq)
+            .filter(|entry| {
+                entry.seq > since_seq && (!events_only || entry.kind != LogKind::RxData)
+            })
             .take(limit)
             .cloned()
             .collect();

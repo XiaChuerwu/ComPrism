@@ -13,7 +13,9 @@ use tracing::{debug, info};
 
 use crate::config::{BoardConfig, BoardId, BufferPolicy, CoordinatorPolicy};
 use crate::coordinator::{
-    AgentTaskOutcome, AgentTaskRequest, WriteCoordinator, DEFAULT_MAX_QUEUE_DEPTH,
+    execute_command_on_coordinator, send_key_on_coordinator, AgentTaskOutcome, AgentTaskRequest,
+    ExecRequest, ExecResponse, SendKeyRequest, SendKeyResponse, WriteCoordinator,
+    DEFAULT_MAX_QUEUE_DEPTH,
 };
 use crate::error::CoreError;
 use crate::serial::{
@@ -53,6 +55,7 @@ struct BoardSessionTasks {
 pub struct BoardSession {
     id: BoardId,
     config: BoardConfig,
+    coordinator_policy: RwLock<CoordinatorPolicy>,
     local_tcp_addr: SocketAddr,
     ring_buffer: Arc<RwLock<BoundedRingBuffer>>,
     rx_bytes_tx: broadcast::Sender<Bytes>,
@@ -120,7 +123,7 @@ impl BoardSession {
 
         let (coordinator, coordinator_task) = WriteCoordinator::spawn_with_queue_depth(
             config.id.clone(),
-            coordinator_policy,
+            coordinator_policy.clone(),
             max_queue_depth,
             Arc::clone(&ring_buffer),
             log_event_tx.clone(),
@@ -303,6 +306,7 @@ impl BoardSession {
         Ok(Arc::new(Self {
             id: config.id.clone(),
             config,
+            coordinator_policy: RwLock::new(coordinator_policy),
             local_tcp_addr,
             ring_buffer,
             rx_bytes_tx,
@@ -352,11 +356,32 @@ impl BoardSession {
         self.ring_buffer.read().read_tail(limit)
     }
 
+    /// Always-readable filtered tail query (`events_only = true` excludes `RxData`).
+    #[must_use]
+    pub fn read_logs_tail_filtered(&self, limit: usize, events_only: bool) -> LogReadResult {
+        self.ring_buffer
+            .read()
+            .read_tail_filtered(limit, events_only)
+    }
+
     /// Always-readable incremental query returning entries with `seq > since_seq`.
     /// Never blocks on human intervention or serial offline state.
     #[must_use]
     pub fn read_logs_since(&self, since_seq: u64, limit: usize) -> LogReadResult {
         self.ring_buffer.read().read_since(since_seq, limit)
+    }
+
+    /// Always-readable filtered incremental query (`events_only = true` excludes `RxData`).
+    #[must_use]
+    pub fn read_logs_since_filtered(
+        &self,
+        since_seq: u64,
+        limit: usize,
+        events_only: bool,
+    ) -> LogReadResult {
+        self.ring_buffer
+            .read()
+            .read_since_filtered(since_seq, limit, events_only)
     }
 
     /// Clears retained entries in this board's ring buffer without resetting `seq`.
@@ -406,6 +431,7 @@ impl BoardSession {
         &self,
         policy: CoordinatorPolicy,
     ) -> Result<(), CoreError> {
+        *self.coordinator_policy.write() = policy.clone();
         self.coordinator.update_policy(policy).await
     }
 
@@ -420,6 +446,34 @@ impl BoardSession {
         request: AgentTaskRequest,
     ) -> Result<AgentTaskOutcome, CoreError> {
         self.coordinator.submit_agent_task(request).await
+    }
+
+    /// Executes a command (`shell_marker` or `raw_line`) through this board's
+    /// FIFO coordinator and output capture engine.
+    pub async fn exec_command(&self, req: ExecRequest) -> Result<ExecResponse, CoreError> {
+        let policy = self.coordinator_policy.read().clone();
+        execute_command_on_coordinator(
+            &self.coordinator,
+            &self.config.port_name,
+            &self.config.alias,
+            &policy,
+            req,
+        )
+        .await
+    }
+
+    /// Sends a control key (`ctrl_c`/`enter`/`esc`) or raw text payload through
+    /// this board's human-first write coordinator.
+    pub async fn send_key(&self, req: SendKeyRequest) -> Result<SendKeyResponse, CoreError> {
+        let policy = self.coordinator_policy.read().clone();
+        send_key_on_coordinator(
+            &self.coordinator,
+            &self.config.port_name,
+            &self.config.alias,
+            &policy,
+            req,
+        )
+        .await
     }
 
     /// Gracefully stops this board session, deterministically awaiting all task
@@ -462,6 +516,7 @@ fn build_runtime_status(
         board_id: config.id.clone(),
         alias: config.alias.clone(),
         port_name: config.port_name.clone(),
+        friendly_name: config.hardware_hint.clone(),
         tcp_port,
         enabled: config.enabled,
         link_state,

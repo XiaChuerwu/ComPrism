@@ -196,6 +196,55 @@ where
         Ok(())
     }
 
+    /// Registers a disabled/stopped board configuration so it is visible in
+    /// `list_statuses()` and `get_board_status()` without starting a session.
+    /// Does not overwrite an already-running session for the same board ID.
+    pub fn register_stopped_board(&self, mut config: BoardConfig) {
+        config.enabled = false;
+        let status = stopped_board_status(&config);
+        {
+            let mut boards = self.boards.write();
+            if let Some(existing) = boards.get(&config.id) {
+                if existing.session.is_some() {
+                    return;
+                }
+            }
+            boards.insert(
+                config.id.clone(),
+                ManagedBoard {
+                    config,
+                    session: None,
+                },
+            );
+        }
+        let _ = self.events_tx.send(SessionEvent::StatusChanged(status));
+    }
+
+    /// Resolves a board (running or stopped) by target:
+    /// 1. Case-insensitive COM port name (`COM3` / `com3`)
+    /// 2. Exact board alias (`RV1106-主板`)
+    /// 3. Exact board ID
+    pub fn resolve_board(
+        &self,
+        target: &str,
+    ) -> Result<(BoardConfig, Option<Arc<BoardSession>>), CoreError> {
+        let boards = self.boards.read();
+        let board_id = resolve_board_id(&boards, target)?;
+        let entry = boards
+            .get(&board_id)
+            .ok_or_else(|| CoreError::BoardNotFound(target.to_string()))?;
+        Ok((entry.config.clone(), entry.session.clone()))
+    }
+
+    /// Returns a live or stopped [`BoardRuntimeStatus`] snapshot for a single board.
+    pub fn get_board_status(&self, target: &str) -> Result<BoardRuntimeStatus, CoreError> {
+        let (config, session) = self.resolve_board(target)?;
+        Ok(match session {
+            Some(sess) => sess.status(),
+            None => stopped_board_status(&config),
+        })
+    }
+
     /// Resolves a running [`BoardSession`] by target:
     /// 1. Case-insensitive COM port name (`COM3` / `com3`)
     /// 2. Exact board alias (`RV1106-主板`)
@@ -412,6 +461,7 @@ fn stopped_board_status(config: &BoardConfig) -> BoardRuntimeStatus {
         board_id: config.id.clone(),
         alias: config.alias.clone(),
         port_name: config.port_name.clone(),
+        friendly_name: config.hardware_hint.clone(),
         tcp_port: config.tcp_port,
         enabled: false,
         link_state: PortLinkState::Disconnected,

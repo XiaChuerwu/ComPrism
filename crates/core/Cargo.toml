@@ -6,6 +6,7 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
+axum = { workspace = true }
 bytes = { workspace = true }
 parking_lot = { workspace = true }
 serde = { workspace = true }
