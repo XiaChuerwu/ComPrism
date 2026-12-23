@@ -5,8 +5,10 @@
 //! be tested and operated headlessly.
 
 pub mod config;
+pub mod coordinator;
 pub mod error;
 pub mod serial;
+pub mod session;
 pub mod tcp_gateway;
 
 pub use error::CoreError;

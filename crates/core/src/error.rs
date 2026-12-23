@@ -88,6 +88,26 @@ pub enum CoreError {
         #[source]
         source: Option<std::io::Error>,
     },
+
+    /// Agent command queue has reached its bounded capacity.
+    #[error("agent command queue is full (capacity {capacity})")]
+    QueueFull { capacity: usize },
+
+    /// Requested board does not exist or is not currently active.
+    #[error("board not found: {0}")]
+    BoardNotFound(String),
+
+    /// Board or underlying serial port is already running in a session.
+    #[error("board is already running: {0}")]
+    BoardAlreadyRunning(String),
+
+    /// Write coordinator actor has already shut down.
+    #[error("write coordinator is closed")]
+    CoordinatorClosed,
+
+    /// Physical serial port is currently offline / reconnecting.
+    #[error("serial port '{0}' is offline")]
+    PortOffline(String),
 }
 
 fn format_optional_path(path: &Option<PathBuf>) -> String {

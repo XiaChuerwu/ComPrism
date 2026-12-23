@@ -10,10 +10,11 @@ authors = ["SenMing <du4nyue@gmail.com>"]
 
 [workspace.dependencies]
 bytes = "1"
+parking_lot = "0.12"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros", "signal"] }
 tokio-serial = "5"
 tokio-util = "0.7"
 tracing = "0.1"
